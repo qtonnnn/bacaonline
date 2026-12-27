@@ -1,26 +1,16 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
-    <meta property="og:type" content="book">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Detail Buku · AryaBook">
-    <meta property="og:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Detail Buku · AryaBook">
-    <meta name="twitter:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Detail Buku · AryaBook</title>
-    <!-- Font & Icons (konsisten dengan halaman lain) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Detail Buku · AryaBook',
+  'description' => 'Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.',
+  'ogType' => 'book',
+  'fontsUrl' => 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500&display=swap',
+)); ?>
     <style>
         html {
             overflow-x: hidden;
@@ -47,7 +37,7 @@
             outline-offset: 3px;
         }
 
-        /* === HEADER — konsisten dengan jelajah.html === */
+        /* === HEADER — konsisten dengan jelajah.php === */
         .main-header {
             display: flex;
             flex-direction: column;
@@ -775,38 +765,15 @@
 </head>
 <body>
 <div class="wrapper">
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">JELAJAH</span>
-        </div>
-        <nav class="nav-links" aria-label="Navigasi utama">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html" class="active">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </nav>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', array (
+  'activeNav' => 'jelajah',
+  'logoSub' => 'JELAJAH',
+  'useNavTag' => true,
+)); ?>
 
     <main id="bookMain"></main>
 
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Baca dengan rasa</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#" aria-label="Instagram AryaBook"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#" aria-label="Twitter AryaBook"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer'); ?>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -903,7 +870,7 @@ function createStarIcons(ratingStr) {
 function buildSimilarCard(book) {
     const link = document.createElement('a');
     link.className = 'similar-card';
-    link.href = 'buku.html?id=' + encodeURIComponent(book.id);
+    link.href = 'buku.php?id=' + encodeURIComponent(book.id);
 
     const cover = document.createElement('div');
     cover.className = 'similar-cover ' + book.coverClass;
@@ -965,7 +932,7 @@ function renderNotFound(main) {
 
     const backBtn = document.createElement('a');
     backBtn.className = 'btn-back-explore';
-    backBtn.href = 'jelajah.html';
+    backBtn.href = 'jelajah.php';
     const backIcon = document.createElement('i');
     backIcon.className = 'fas fa-compass';
     backIcon.setAttribute('aria-hidden', 'true');
@@ -1007,7 +974,7 @@ function renderBookDetail(main, book) {
     breadcrumb.setAttribute('aria-label', 'Breadcrumb');
 
     const homeLink = document.createElement('a');
-    homeLink.href = 'index.html';
+    homeLink.href = 'index.php';
     homeLink.textContent = 'Beranda';
 
     const sep1 = document.createElement('span');
@@ -1016,7 +983,7 @@ function renderBookDetail(main, book) {
     sep1.textContent = '>';
 
     const exploreLink = document.createElement('a');
-    exploreLink.href = 'jelajah.html';
+    exploreLink.href = 'jelajah.php';
     exploreLink.textContent = 'Jelajah';
 
     const sep2 = document.createElement('span');
@@ -1106,7 +1073,7 @@ function renderBookDetail(main, book) {
             return;
         }
         if (!collectionHelpers.hasReadableChapters(book.id)) return;
-        window.location.href = 'reader.html?id=' + encodeURIComponent(book.id);
+        window.location.href = 'reader.php?id=' + encodeURIComponent(book.id);
     });
 
     const collectionBtn = document.createElement('button');
@@ -1242,7 +1209,7 @@ function renderBookDetail(main, book) {
     if (isMemberBlocked) {
         chapterUnavailable.appendChild(document.createTextNode('Buku ini khusus untuk anggota. '));
         const membershipLink = document.createElement('a');
-        membershipLink.href = 'bisnis.html';
+        membershipLink.href = 'bisnis.php';
         membershipLink.textContent = 'Lihat keanggotaan';
         membershipLink.style.color = '#7a5d4a';
         membershipLink.style.fontWeight = '500';

@@ -1,25 +1,16 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+http_response_code(404);
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Halaman yang kamu cari tidak ditemukan di AryaBook.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Halaman Tidak Ditemukan · AryaBook">
-    <meta property="og:description" content="Halaman yang kamu cari tidak ditemukan di AryaBook.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Halaman Tidak Ditemukan · AryaBook">
-    <meta name="twitter:description" content="Halaman yang kamu cari tidak ditemukan di AryaBook.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Halaman Tidak Ditemukan · AryaBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', [
+        'title' => 'Halaman Tidak Ditemukan · AryaBook',
+        'description' => 'Halaman yang kamu cari tidak ditemukan di AryaBook.',
+        'robots' => 'noindex, nofollow',
+    ]); ?>
     <style>
         .not-found-panel {
             text-align: center;
@@ -98,21 +89,7 @@
 </head>
 <body>
 <div class="wrapper">
-    <header class="main-header">
-        <a href="index.html" class="logo">Arya<span>Book</span></a>
-        <div class="nav-links">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </div>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', ['logoSub' => 'BACA']); ?>
 
     <main>
         <section class="not-found-panel" aria-labelledby="judul404">
@@ -120,11 +97,11 @@
             <h1 id="judul404">Halaman tidak ditemukan</h1>
             <p>Tautan yang kamu tuju mungkin sudah dipindahkan atau belum tersedia. Mari kembali ke beranda atau jelajahi katalog buku kami.</p>
             <div class="not-found-actions">
-                <a class="btn-kembali" href="index.html">
+                <a class="btn-kembali" href="index.php">
                     <i class="fas fa-home" aria-hidden="true"></i>
                     <span>Kembali ke Beranda</span>
                 </a>
-                <a class="btn-jelajah" href="jelajah.html">
+                <a class="btn-jelajah" href="jelajah.php">
                     <i class="fas fa-compass" aria-hidden="true"></i>
                     <span>Jelajah Katalog</span>
                 </a>
@@ -132,16 +109,7 @@
         </section>
     </main>
 
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Sebuah perjalanan membaca</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer', ['footerText' => '© 2025 AryaBook · Sebuah perjalanan membaca']); ?>
 </div>
 </body>
 </html>

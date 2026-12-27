@@ -1,26 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tentang AryaBook · Kisah, nilai, dan tim di balik ruang baca digital yang tenang.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Tentang · AryaBook">
-    <meta property="og:description" content="Tentang AryaBook · Kisah, nilai, dan tim di balik ruang baca digital yang tenang.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tentang · AryaBook">
-    <meta name="twitter:description" content="Tentang AryaBook · Kisah, nilai, dan tim di balik ruang baca digital yang tenang.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Tentang · AryaBook</title>
-    <!-- Font & Icons (konsisten) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Tentang · AryaBook',
+  'description' => 'Tentang AryaBook · Kisah, nilai, dan tim di balik ruang baca digital yang tenang.',
+)); ?>
     <style>
         body {
             line-height: 1.6;
@@ -374,26 +362,10 @@
 </head>
 <body>
 <div class="wrapper">
-    <!-- Header konsisten -->
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">TENTANG</span>
-        </div>
-        <div class="nav-links">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html" class="active">Tentang</a>
-        </div>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', array (
+  'activeNav' => 'tentang',
+  'logoSub' => 'TENTANG',
+)); ?>
 
     <!-- Hero Tentang -->
     <div class="page-hero">
@@ -402,17 +374,9 @@
         <div class="tagline">Informasi tentang AryaBook belum tersedia.</div>
     </div>
 
-    <!-- Footer -->
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Sebuah perjalanan membaca</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
-            <a href="#"><i class="fab fa-twitter"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer', array (
+  'footerText' => '© 2025 AryaBook · Sebuah perjalanan membaca',
+)); ?>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>

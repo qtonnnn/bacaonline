@@ -1,17 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tambah atau ubah data buku di panel admin AryaBook.">
-    <!-- Bukan pengganti pemeriksaan akses di server. -->
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <title>Formulir Buku · Admin AryaBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <?php render_partial('admin/head', array (
+  'title' => 'Formulir Buku · Admin AryaBook',
+  'description' => 'Tambah dan ubah data buku admin AryaBook.',
+)); ?>
     <style>
         :root {
             --latar: #faf9f6; --permukaan: #fffefa; --teks: #2c2c2c; --redup: #625c55;
@@ -156,34 +153,20 @@
     </style>
 </head>
 <body>
-    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
-    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <?php render_partial('admin/banner'); ?>
     <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
         <h1 id="accessHeading">Akses khusus admin</h1>
         <p id="accessMessage">Masuk dengan sesi demo untuk mengelola buku.</p>
-        <a class="primary-button" href="masuk.html">Masuk admin</a>
-        <a href="../index.html">Lihat situs</a>
+        <a class="primary-button" href="masuk.php">Masuk admin</a>
+        <a href="../index.php">Lihat situs</a>
     </section>
     <section class="not-found" id="notFoundState" aria-labelledby="notFoundHeading" hidden>
         <h2 id="notFoundHeading">Buku tidak ditemukan</h2>
         <p>Periksa tautan ubah buku atau kembali ke daftar katalog.</p>
-        <a class="primary-button" href="buku.html">Kembali ke daftar buku</a>
+        <a class="primary-button" href="buku.php">Kembali ke daftar buku</a>
     </section>
     <div class="admin-layout" id="adminLayout" hidden>
-        <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup menu admin" hidden></button>
-        <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
-            <button class="sidebar-close" id="closeMenu" type="button" aria-label="Tutup navigasi">Tutup menu</button>
-            <p class="sidebar-brand">AryaBook<span>PANEL ADMIN</span></p>
-            <nav class="admin-nav">
-                <a href="index.html"><i class="fas fa-th-large" aria-hidden="true"></i> Dasbor</a>
-                <a href="buku.html"><i class="fas fa-book" aria-hidden="true"></i> Buku</a>
-                <a href="buku-form.html" aria-current="page"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
-                <div class="nav-separator"></div>
-                <a href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
-                <button id="logoutButton" type="button"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
-            </nav>
-            <div class="sidebar-spacer"></div>
-        </aside>
+        <?php render_partial('admin/sidebar', ['activeNav' => 'buku-form']); ?>
         <main class="admin-main">
             <header class="topbar">
                 <button class="menu-toggle" id="openMenu" type="button" aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
@@ -365,12 +348,12 @@
                         <div id="chapterEditors"></div>
                     </section>
                     <div class="form-actions">
-                        <a class="secondary-link" href="buku.html">Batal</a>
+                        <a class="secondary-link" href="buku.php">Batal</a>
                         <button class="primary-button" type="submit" id="saveBook"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Simpan</button>
                     </div>
                 </form>
             </div>
-            <footer class="admin-footer">Panel admin prototipe · AryaBook</footer>
+            <?php render_partial('admin/footer'); ?>
         </main>
     </div>
 
@@ -1008,7 +991,7 @@
                             showToast('Buku berhasil disimpan, tetapi pesan konfirmasi tidak dapat dibawa ke daftar buku.');
                             return;
                         }
-                        window.location.href = 'buku.html';
+                        window.location.href = 'buku.php';
                     });
                 }
             }
@@ -1035,7 +1018,7 @@
             document.getElementById('logoutButton').addEventListener('click', function () {
                 try {
                     localStorage.removeItem(ADMIN_SESSION_KEY);
-                    window.location.href = 'masuk.html';
+                    window.location.href = 'masuk.php';
                 } catch (error) {
                     const storageError = document.getElementById('storageError');
                     storageError.textContent = 'Sesi demo tidak dapat dihapus. Periksa penyimpanan browser.';

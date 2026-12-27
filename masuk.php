@@ -1,26 +1,17 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+start_secure_session();
+$safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Masuk ke akun AryaBook untuk melanjutkan bacaan dan mengelola koleksimu.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Masuk · AryaBook">
-    <meta property="og:description" content="Masuk ke akun AryaBook untuk melanjutkan bacaan dan mengelola koleksimu.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Masuk · AryaBook">
-    <meta name="twitter:description" content="Masuk ke akun AryaBook untuk melanjutkan bacaan dan mengelola koleksimu.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Masuk · AryaBook</title>
-    <!-- Font & Icons (konsisten) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', [
+        'title' => 'Masuk · AryaBook',
+        'description' => 'Masuk ke akun AryaBook untuk melanjutkan bacaan dan mengelola koleksimu.',
+        'robots' => 'noindex, nofollow',
+    ]); ?>
     <style>
         /* === FORMULIR AKUN === */
         .auth-area {
@@ -267,7 +258,6 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* responsif */
         @media (max-width: 900px) {
             .main-header {
                 flex-direction: column;
@@ -285,35 +275,16 @@
 </head>
 <body>
 <div class="wrapper">
-    <!-- header (konsisten) -->
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">MASUK</span>
-        </div>
-        <nav class="nav-links" aria-label="Navigasi utama">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </nav>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', ['logoSub' => 'MASUK', 'useNavTag' => true]); ?>
 
     <main class="auth-area">
-        <!-- Kartu formulir masuk -->
         <section class="auth-card" id="kartuMasuk" aria-labelledby="judulMasuk">
             <h1 id="judulMasuk">Masuk</h1>
             <p class="auth-intro">Selamat datang kembali. Lanjutkan bacaanmu di AryaBook.</p>
             <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
 
             <form id="formMasuk" novalidate>
+                <?= csrf_field() ?>
                 <div class="field">
                     <label for="email">Email</label>
                     <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="err-email">
@@ -337,74 +308,41 @@
             </form>
 
             <p class="auth-atas"><a href="#" id="lupaSandi">Lupa kata sandi?</a></p>
-            <p class="auth-tambahan">Belum punya akun? <a href="daftar.html">Daftar</a></p>
+            <p class="auth-tambahan">Belum punya akun? <a href="daftar.php">Daftar</a></p>
         </section>
 
-        <!-- Keadaan sudah masuk -->
         <section class="auth-card" id="kartuSudahMasuk" hidden aria-labelledby="judulSudahMasuk">
             <h1 id="judulSudahMasuk">Kamu sudah masuk sebagai <span id="namaSesi"></span></h1>
             <p class="auth-intro">Koleksi dan progres bacamu sudah siap dilanjutkan.</p>
             <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
-            <a class="btn-utama" href="koleksi.html">Ke Koleksi</a>
+            <a class="btn-utama" href="koleksi.php">Ke Koleksi</a>
             <button type="button" class="btn-samping" id="btnKeluarKartu">Keluar</button>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Baca dengan rasa</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer'); ?>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-    // ===== Alur masuk (prototipe) ===========================================
-    // Status masuk hanya SIMULASI di browser: localStorage `pp_session` berisi
-    // { name, email }. Kata sandi TIDAK PERNAH disimpan — hanya dibaca saat
-    // validasi lalu dibuang. Autentikasi sungguhan menyusul di sisi server
-    // dengan PHP: hash kata sandi memakai password_hash() dan sesi memakai
-    // session_start(), bukan localStorage.
+    // Simulasi browser sampai autentikasi MySQL + password_hash() diaktifkan.
     (function () {
-        var TUJUAN_DEFAULT = 'koleksi.html';
-        // Daftar halaman repo yang boleh dipakai sebagai tujuan (?next=).
-        var HALAMAN_DIBOLEHKAN = ['index.html', 'jelajah.html', 'koleksi.html', 'bisnis.html', 'tentang.html', 'buku.html', 'reader.html'];
+        var TUJUAN_AMAN = <?= json_encode($safeNext, JSON_UNESCAPED_SLASHES) ?>;
 
         function bacaSesi() {
             try {
                 var mentah = localStorage.getItem('pp_session');
                 return mentah ? JSON.parse(mentah) : null;
             } catch (err) {
-                return null; // penyimpanan gagal: anggap belum masuk
+                return null;
             }
         }
 
         function simpanSesi(nama, email) {
             try {
                 localStorage.setItem('pp_session', JSON.stringify({ name: nama, email: email }));
-            } catch (err) {
-                // Penyimpanan gagal: halaman tetap berfungsi, halaman berikutnya dianggap belum masuk.
-            }
-        }
-
-        // Tujuan setelah masuk: hanya nama file .html relatif dari daftar halaman
-        // repo beserta query-nya (mis. buku.html?id=laut-bercerita). Nilai lain —
-        // URL absolut, diawali `//`, `javascript:`, atau halaman di luar daftar —
-        // diabaikan agar tidak terjadi open redirect.
-        function tujuanAman() {
-            var nilai = new URLSearchParams(window.location.search).get('next');
-            if (!nilai) return TUJUAN_DEFAULT;
-            var cocok = /^([a-z0-9-]+\.html)(\?[a-z0-9\-_=&.%]*)?$/i.exec(nilai.trim());
-            if (!cocok) return TUJUAN_DEFAULT;
-            if (HALAMAN_DIBOLEHKAN.indexOf(cocok[1].toLowerCase()) === -1) return TUJUAN_DEFAULT;
-            return cocok[1] + (cocok[2] || '');
+            } catch (err) {}
         }
 
         function tampilkanToast(pesan) {
@@ -433,7 +371,6 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nilai);
         }
 
-        // Nama tampilan: bagian sebelum @ pada email, huruf pertama kapital.
         function namaDariEmail(email) {
             var bagian = email.split('@')[0];
             if (!bagian) return 'Pembaca';
@@ -441,8 +378,6 @@
         }
 
         var sesi = bacaSesi();
-
-        // Sudah ada sesi: tampilkan keadaan "sudah masuk", bukan formulir.
         if (sesi && typeof sesi.name === 'string' && sesi.name.trim()) {
             document.getElementById('namaSesi').textContent = sesi.name.trim();
             document.getElementById('kartuMasuk').hidden = true;
@@ -451,7 +386,7 @@
                 try {
                     localStorage.removeItem('pp_session');
                 } catch (err) {}
-                window.location.href = 'index.html';
+                window.location.href = 'index.php';
             });
             return;
         }
@@ -460,7 +395,6 @@
         var emailInput = document.getElementById('email');
         var sandiInput = document.getElementById('sandi');
 
-        // Bersihkan galat begitu pengguna memperbaiki isian.
         [[emailInput, 'err-email'], [sandiInput, 'err-sandi']].forEach(function (pasangan) {
             pasangan[0].addEventListener('input', function () {
                 if (document.getElementById(pasangan[1]).textContent) {
@@ -469,7 +403,6 @@
             });
         });
 
-        // Tombol tampilkan/sembunyikan kata sandi.
         document.getElementById('toggleSandi').addEventListener('click', function () {
             var sedangTampil = sandiInput.type === 'password';
             sandiInput.type = sedangTampil ? 'text' : 'password';
@@ -478,7 +411,6 @@
             this.querySelector('i').className = sedangTampil ? 'far fa-eye-slash' : 'far fa-eye';
         });
 
-        // "Lupa kata sandi?" belum punya halaman di prototipe.
         document.getElementById('lupaSandi').addEventListener('click', function (e) {
             e.preventDefault();
             tampilkanToast('Fitur ini belum tersedia di prototipe');
@@ -497,7 +429,6 @@
             var okEmail = tampilkanGalat('email', 'err-email', pesanEmail);
             var okSandi = tampilkanGalat('sandi', 'err-sandi', pesanSandi);
 
-            // Fokus pindah ke field pertama yang salah.
             if (!okEmail) {
                 emailInput.focus();
                 return;
@@ -507,20 +438,17 @@
                 return;
             }
 
-            // Kata sandi hanya dipakai untuk validasi ini lalu dibuang.
             var nama = namaDariEmail(email);
             simpanSesi(nama, email);
 
             document.getElementById('formStatus').textContent = 'Berhasil masuk sebagai ' + nama + '. Mengalihkan…';
             document.getElementById('btnMasuk').disabled = true;
 
-            var tujuan = tujuanAman();
             window.setTimeout(function () {
-                window.location.href = tujuan;
+                window.location.href = TUJUAN_AMAN;
             }, 900);
         });
     })();
 </script>
-
 </body>
 </html>

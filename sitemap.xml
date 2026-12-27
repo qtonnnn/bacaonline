@@ -2,37 +2,37 @@
 <!-- Ganti https://aryabook.example dengan domain produksi saat deploy. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-        <loc>https://aryabook.example/index.html</loc>
+        <loc>https://aryabook.example/index.php</loc>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/jelajah.html</loc>
+        <loc>https://aryabook.example/jelajah.php</loc>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/buku.html</loc>
+        <loc>https://aryabook.example/buku.php</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/bisnis.html</loc>
+        <loc>https://aryabook.example/bisnis.php</loc>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/tentang.html</loc>
+        <loc>https://aryabook.example/tentang.php</loc>
         <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/masuk.html</loc>
+        <loc>https://aryabook.example/masuk.php</loc>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>
     <url>
-        <loc>https://aryabook.example/daftar.html</loc>
+        <loc>https://aryabook.example/daftar.php</loc>
         <changefreq>monthly</changefreq>
         <priority>0.4</priority>
     </url>

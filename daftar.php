@@ -1,26 +1,16 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+start_secure_session();
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Daftar akun AryaBook untuk mulai menyimpan koleksi dan progres membaca.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Daftar · AryaBook">
-    <meta property="og:description" content="Daftar akun AryaBook untuk mulai menyimpan koleksi dan progres membaca.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Daftar · AryaBook">
-    <meta name="twitter:description" content="Daftar akun AryaBook untuk mulai menyimpan koleksi dan progres membaca.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Daftar · AryaBook</title>
-    <!-- Font & Icons (konsisten) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', [
+        'title' => 'Daftar · AryaBook',
+        'description' => 'Daftar akun AryaBook untuk mulai menyimpan koleksi dan progres membaca.',
+        'robots' => 'noindex, nofollow',
+    ]); ?>
     <style>
         /* === FORMULIR AKUN === */
         .auth-area {
@@ -145,7 +135,6 @@
             margin-top: 0.3rem;
         }
 
-        /* indikator kekuatan kata sandi — selalu ada teksnya, bukan hanya warna */
         .kekuatan {
             font-size: 0.8rem;
             color: #6f675d;
@@ -252,7 +241,6 @@
             color: #5e4739;
         }
 
-        /* responsif */
         @media (max-width: 900px) {
             .main-header {
                 flex-direction: column;
@@ -270,35 +258,16 @@
 </head>
 <body>
 <div class="wrapper">
-    <!-- header (konsisten) -->
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">DAFTAR</span>
-        </div>
-        <nav class="nav-links" aria-label="Navigasi utama">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </nav>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', ['logoSub' => 'DAFTAR', 'useNavTag' => true]); ?>
 
     <main class="auth-area">
-        <!-- Kartu formulir daftar akun -->
         <section class="auth-card" aria-labelledby="judulDaftar">
             <h1 id="judulDaftar">Daftar akun</h1>
             <p class="auth-intro">Buat akun untuk menyimpan koleksi dan progres bacamu.</p>
             <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
 
             <form id="formDaftar" novalidate>
+                <?= csrf_field() ?>
                 <div class="field">
                     <label for="nama">Nama lengkap</label>
                     <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Budi Santoso" aria-describedby="err-nama">
@@ -340,37 +309,20 @@
                 <button type="submit" class="btn-utama" id="btnDaftar">Daftar</button>
             </form>
 
-            <p class="auth-tambahan">Sudah punya akun? <a href="masuk.html">Masuk</a></p>
+            <p class="auth-tambahan">Sudah punya akun? <a href="masuk.php">Masuk</a></p>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Baca dengan rasa</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#"><i class="fab fa-twitter" aria-hidden="true"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer'); ?>
 </div>
 
 <script>
-    // ===== Alur daftar akun (prototipe) =====================================
-    // Status masuk hanya SIMULASI di browser: localStorage `pp_session` berisi
-    // { name, email }. Kata sandi TIDAK PERNAH disimpan — hanya dibaca saat
-    // validasi lalu dibuang. Autentikasi sungguhan menyusul di sisi server
-    // dengan PHP: hash kata sandi memakai password_hash() dan sesi memakai
-    // session_start(), bukan localStorage.
+    // Simulasi browser sampai registrasi MySQL + password_hash() diaktifkan.
     (function () {
         function simpanSesi(nama, email) {
             try {
                 localStorage.setItem('pp_session', JSON.stringify({ name: nama, email: email }));
-            } catch (err) {
-                // Penyimpanan gagal: halaman tetap berfungsi, halaman berikutnya dianggap belum masuk.
-            }
+            } catch (err) {}
         }
 
         function tampilkanGalat(idInput, idGalat, pesan) {
@@ -389,7 +341,6 @@
             return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nilai);
         }
 
-        // Penilaian sederhana: panjang + variasi karakter. Hasilnya selalu berupa teks.
         function hitungKekuatan(nilai) {
             if (!nilai) return { label: '—', kelas: '' };
             if (nilai.length < 8) return { label: 'Lemah', kelas: 'lemah' };
@@ -418,7 +369,6 @@
             [setujuInput, 'err-setuju']
         ];
 
-        // Bersihkan galat begitu pengguna memperbaiki isian.
         daftarIsian.forEach(function (pasangan) {
             pasangan[0].addEventListener('input', function () {
                 if (document.getElementById(pasangan[1]).textContent) {
@@ -436,7 +386,6 @@
         sandiInput.addEventListener('input', perbaruiKekuatan);
         perbaruiKekuatan();
 
-        // Tombol tampilkan/sembunyikan kata sandi.
         document.getElementById('toggleSandi').addEventListener('click', function () {
             var sedangTampil = sandiInput.type === 'password';
             sandiInput.type = sedangTampil ? 'text' : 'password';
@@ -468,7 +417,6 @@
                     ? '' : 'Kamu harus menyetujui syarat & ketentuan.')
             ];
 
-            // Fokus pindah ke field pertama yang salah.
             var urutan = ['nama', 'email', 'sandi', 'konfirmasi', 'setuju'];
             for (var i = 0; i < hasil.length; i++) {
                 if (!hasil[i]) {
@@ -477,18 +425,16 @@
                 }
             }
 
-            // Kata sandi hanya dipakai untuk validasi ini lalu dibuang.
             simpanSesi(nama, email);
 
             document.getElementById('formStatus').textContent = 'Pendaftaran berhasil. Mengalihkan ke koleksimu…';
             document.getElementById('btnDaftar').disabled = true;
 
             window.setTimeout(function () {
-                window.location.href = 'koleksi.html';
+                window.location.href = 'koleksi.php';
             }, 900);
         });
     })();
 </script>
-
 </body>
 </html>

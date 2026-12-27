@@ -1,29 +1,15 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Informasi keanggotaan AryaBook belum tersedia.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Keanggotaan · AryaBook">
-    <meta property="og:description" content="Informasi keanggotaan AryaBook belum tersedia.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Keanggotaan · AryaBook">
-    <meta name="twitter:description" content="Informasi keanggotaan AryaBook belum tersedia.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Keanggotaan · AryaBook</title>
-    <!-- Font & Icons (konsisten) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Keanggotaan · AryaBook',
+  'description' => 'Informasi keanggotaan AryaBook belum tersedia.',
+)); ?>
     <style>
         /* === JUDUL HALAMAN === */
         .page-hero {
@@ -341,45 +327,22 @@
 
 <body>
     <div class="wrapper">
-        <!-- Header konsisten (dengan menu "Bisnis" atau "Keanggotaan") -->
-        <header class="main-header">
-            <div class="logo-area">
-                <i class="fas fa-feather-alt logo-icon"></i>
-                <span class="logo-text">AryaBook</span>
-                <span class="logo-sub">KEANGGOTAAN</span>
-            </div>
-        <div class="nav-links">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html" class="active">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </div>
-            <div class="user-actions">
-                <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-                <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-                <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-            </div>
-        </header>
+        <?php render_partial('header', array (
+  'activeNav' => 'bisnis',
+  'logoSub' => 'KEANGGOTAAN',
+)); ?>
 
         <section class="page-hero">
             <h1>Informasi keanggotaan</h1>
             <div class="hero-divider"></div>
             <p class="subhead" role="status">Informasi keanggotaan belum tersedia.</p>
-            <a href="jelajah.html" class="btn-outline-dark">Jelajahi katalog</a>
+            <a href="jelajah.php" class="btn-outline-dark">Jelajahi katalog</a>
         </section>
 
-        <!-- Footer -->
-        <footer class="main-footer">
-            <div>© 2025 AryaBook · Model bisnis berkelanjutan</div>
-            <div class="footer-links">
-                <a href="#">Privasi</a>
-                <a href="#">Syarat</a>
-                <a href="#">Kontak</a>
-                <a href="#"><i class="fab fa-instagram"></i></a>
-                <a href="#"><i class="fab fa-twitter"></i></a>
-            </div>
-        </footer>
+        <?php render_partial('footer', array (
+  'footerText' => '© 2025 AryaBook · Model bisnis berkelanjutan',
+  'secondLinkLabel' => 'Syarat',
+)); ?>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>

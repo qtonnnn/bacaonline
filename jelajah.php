@@ -1,26 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Jelajahi katalog buku AryaBook.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Jelajah · AryaBook">
-    <meta property="og:description" content="Jelajahi katalog buku AryaBook.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Jelajah · AryaBook">
-    <meta name="twitter:description" content="Jelajahi katalog buku AryaBook.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Jelajah · AryaBook</title>
-    <!-- Font & Icons (konsisten dengan beranda) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Jelajah · AryaBook',
+  'description' => 'Jelajahi katalog buku AryaBook.',
+)); ?>
     <style>
         /* === BREADCRUMB / JUDUL HALAMAN === */
         .page-title-section {
@@ -655,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function() {
       collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
       if (detailLink) {
         const slug = createBookSlug(title);
-        detailLink.href = slug ? 'buku.html?id=' + encodeURIComponent(slug) : 'buku.html';
+        detailLink.href = slug ? 'buku.php?id=' + encodeURIComponent(slug) : 'buku.php';
       }
       
       lastFocusedElement = document.activeElement;
@@ -670,7 +658,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     if (!window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
-    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
+    window.location.href = 'reader.php?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal
@@ -691,26 +679,12 @@ document.addEventListener('DOMContentLoaded', function() {
 </head>
 <body>
 <div class="wrapper">
-    <!-- header (persis beranda) -->
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">JELAJAH</span>
-        </div>
-        <div class="nav-links">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html" class="active">Jelajah</a>
-            <a href="koleksi.html">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </div>
-        <div class="user-actions">
-            <a href="#catalogSearchInput" aria-label="Pencarian katalog"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="far fa-bookmark" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', array (
+  'activeNav' => 'jelajah',
+  'logoSub' => 'JELAJAH',
+  'searchHref' => '#catalogSearchInput',
+  'searchLabel' => 'Pencarian katalog',
+)); ?>
 
     <!-- Judul Halaman Jelajah -->
     <div class="page-title-section">
@@ -760,45 +734,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <p id="catalogEmptyState" role="status" aria-live="polite" hidden>Tidak ada buku yang cocok dengan pencarian atau filter ini.</p>
 
-    <!-- footer (sama) -->
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Baca dengan rasa</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
-            <a href="#"><i class="fab fa-twitter"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer'); ?>
 </div>
-<!-- Modal Detail Buku -->
-<dialog id="bookModal" class="book-modal" aria-labelledby="bookModalTitle">
-  <div class="modal-content">
-    <button class="modal-close" type="button" aria-label="Tutup detail buku">&#215;</button>
-    <div class="modal-cover"><i aria-hidden="true"></i></div>
-    <div class="modal-details">
-      <h2 id="bookModalTitle" class="modal-title"></h2>
-      <div class="modal-author"></div>
-      <div class="modal-meta">
-        <span class="modal-year"></span>
-        <span class="modal-rating"></span>
-        <span class="modal-pages"></span>
-      </div>
-      <div class="modal-genre"></div>
-      <div class="modal-actions">
-        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
-        <button class="btn-collection" type="button" aria-pressed="false"><i class="far fa-bookmark" aria-hidden="true"></i> Ke Koleksi</button>
-        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
-      </div>
-      <div class="modal-synopsis"></div>
-      <div class="modal-quote">
-        <small class="modal-quote-type"></small>
-        <span class="modal-quote-text"></span>
-      </div>
-      <p class="collection-feedback" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-</dialog>
+<?php render_partial('book-modal', array (
+  'collectionLabel' => 'Ke Koleksi',
+  'collectionPressed' => 'false',
+)); ?>
 </body>
 </html>

@@ -1,24 +1,17 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Membaca · AryaBook">
-    <meta property="og:description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Membaca · AryaBook">
-    <meta name="twitter:description" content="Pembaca AryaBook · Nikmati halaman baca yang nyaman dengan pengaturan huruf dan tema.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Membaca · AryaBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Pembaca · AryaBook',
+  'description' => 'Mode baca AryaBook yang tenang dan nyaman.',
+  'fontsUrl' => 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500&display=swap',
+  'includeStyleCss' => false,
+  'includeAppJs' => true,
+)); ?>
     <style>
         :root {
             color-scheme: light;
@@ -661,7 +654,7 @@
     </div>
     <header class="reader-toolbar">
         <nav aria-label="Navigasi pembaca">
-            <a class="back-link" id="backLink" href="jelajah.html">
+            <a class="back-link" id="backLink" href="jelajah.php">
                 <i class="fas fa-arrow-left" aria-hidden="true"></i>
                 <span>Kembali</span>
             </a>
@@ -694,7 +687,7 @@
             <h1 id="unavailableHeading">Bab ini belum tersedia</h1>
             <p id="unavailableMessage">Isi bab untuk buku ini belum tersedia.</p>
             <button class="text-button" id="returnToFirst" type="button">Kembali ke Bab 1</button>
-            <a class="text-button" id="unavailableBackLink" href="jelajah.html" hidden>Kembali ke detail buku</a>
+            <a class="text-button" id="unavailableBackLink" href="jelajah.php" hidden>Kembali ke detail buku</a>
         </section>
 
         <nav class="chapter-navigation" id="chapterNavigation" aria-label="Navigasi bab">
@@ -826,19 +819,19 @@
                 document.getElementById('unavailableMessage').textContent = 'Buku yang kamu cari tidak ditemukan.';
                 document.getElementById('returnToFirst').hidden = true;
                 const unavailableBackLink = document.getElementById('unavailableBackLink');
-                unavailableBackLink.href = 'jelajah.html';
+                unavailableBackLink.href = 'jelajah.php';
                 unavailableBackLink.textContent = 'Jelajahi buku';
                 unavailableBackLink.hidden = false;
-                document.getElementById('backLink').href = 'jelajah.html';
+                document.getElementById('backLink').href = 'jelajah.php';
                 return;
             }
             if (currentBook) {
                 const isMemberBlocked = !window.PustakaPurnama.canAccessBook(currentBook);
                 const detailHref = isMemberBlocked
-                    ? 'bisnis.html'
+                    ? 'bisnis.php'
                     : (currentBook.hasDetailPage
-                        ? 'buku.html?id=' + encodeURIComponent(currentBook.id)
-                        : 'jelajah.html');
+                        ? 'buku.php?id=' + encodeURIComponent(currentBook.id)
+                        : 'jelajah.php');
                 document.title = currentBook.title + ' · AryaBook';
                 document.getElementById('bookName').textContent = currentBook.title + ' · ' + currentBook.author;
                 document.getElementById('toolbarChapter').hidden = true;

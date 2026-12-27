@@ -1,26 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="AryaBook">
-    <meta property="og:title" content="Koleksi Saya · AryaBook">
-    <meta property="og:description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Koleksi Saya · AryaBook">
-    <meta name="twitter:description" content="Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Koleksi Saya · AryaBook</title>
-    <!-- Font & Icons (konsisten) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <?php render_partial('head', array (
+  'title' => 'Koleksi Saya · AryaBook',
+  'description' => 'Koleksi Saya di AryaBook · Kelola daftar bacaan dan pantau progres membaca.',
+)); ?>
     <style>
         /* === PANEL KEADAAN: BELUM MASUK & KOLEKSI KOSONG === */
         [hidden] {
@@ -595,26 +583,11 @@
 </head>
 <body>
 <div class="wrapper">
-    <!-- header (konsisten) -->
-    <header class="main-header">
-        <div class="logo-area">
-            <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">AryaBook</span>
-            <span class="logo-sub">KOLEKSI</span>
-        </div>
-        <div class="nav-links">
-            <a href="index.html">Beranda</a>
-            <a href="jelajah.html">Jelajah</a>
-            <a href="koleksi.html" class="active">Koleksi</a>
-            <a href="bisnis.html">Bisnis</a>
-            <a href="tentang.html">Tentang</a>
-        </div>
-        <div class="user-actions">
-            <a href="index.html#pencarian" aria-label="Pencarian"><i class="fas fa-search" aria-hidden="true"></i></a>
-            <a href="koleksi.html" aria-label="Koleksi saya"><i class="fas fa-bookmark" style="color: #7a5d4a;" aria-hidden="true"></i></a>
-            <a href="masuk.html" id="profilLink" aria-label="Masuk"><i class="far fa-user-circle" aria-hidden="true"></i></a>
-        </div>
-    </header>
+    <?php render_partial('header', array (
+  'activeNav' => 'koleksi',
+  'logoSub' => 'KOLEKSI',
+  'bookmarkActive' => true,
+)); ?>
 
     <!-- Keadaan 1: belum masuk — panel ajakan menggantikan seluruh isi koleksi -->
     <section id="panelMasuk" class="panel-kosong" hidden aria-labelledby="judulPanelMasuk">
@@ -622,8 +595,8 @@
         <h1 id="judulPanelMasuk">Masuk untuk melihat koleksimu</h1>
         <p>Buku yang sedang kamu baca, yang sudah selesai, dan yang ingin dibaca tersimpan di satu tempat.</p>
         <div class="panel-aksi">
-            <a class="btn-ajakan-utama" href="masuk.html?next=koleksi.html">Masuk</a>
-            <a class="btn-ajakan-samping" href="daftar.html">Daftar</a>
+            <a class="btn-ajakan-utama" href="masuk.php?next=koleksi.php">Masuk</a>
+            <a class="btn-ajakan-samping" href="daftar.php">Daftar</a>
         </div>
     </section>
 
@@ -664,7 +637,7 @@
     <div id="panelKosong" class="panel-kosong" hidden aria-live="polite">
         <i id="kosongIkon" class="fas fa-book-open" aria-hidden="true"></i>
         <p id="kosongPesan">Belum ada buku yang ingin dibaca</p>
-        <a class="btn-ajakan-utama" href="jelajah.html">Jelajahi buku</a>
+        <a class="btn-ajakan-utama" href="jelajah.php">Jelajahi buku</a>
     </div>
     <p id="koleksiError" class="koleksi-error" role="alert" hidden>Koleksi tidak dapat dibaca dari penyimpanan browser.</p>
     <p id="koleksiStatusFeedback" class="koleksi-status-feedback" role="status" aria-live="polite" hidden></p>
@@ -673,17 +646,9 @@
 
     </div><!-- penutup #koleksiIsi -->
 
-    <!-- Footer -->
-    <footer class="main-footer">
-        <div>© 2025 AryaBook · Koleksi personalmu</div>
-        <div class="footer-links">
-            <a href="#">Privasi</a>
-            <a href="#">Bantuan</a>
-            <a href="#">Kontak</a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
-            <a href="#"><i class="fab fa-twitter"></i></a>
-        </div>
-    </footer>
+    <?php render_partial('footer', array (
+  'footerText' => '© 2025 AryaBook · Koleksi personalmu',
+)); ?>
 </div>
 
 <!-- Isi koleksi berasal dari penyimpanan browser, bukan data contoh. -->
@@ -876,7 +841,7 @@
                     ? 'Lanjut Baca'
                     : 'Mulai Baca';
                 readLink.className = 'card-read';
-                readLink.href = 'reader.html?id=' + encodeURIComponent(book.id);
+                readLink.href = 'reader.php?id=' + encodeURIComponent(book.id);
                 readLink.textContent = readLabel;
                 readLink.setAttribute('aria-label', readLabel + ' ' + book.title);
                 actions.appendChild(readLink);
@@ -1051,34 +1016,10 @@
         renderCollection();
     });
 </script>
-<!-- Modal Detail Buku -->
-<dialog id="bookModal" class="book-modal" aria-labelledby="bookModalTitle">
-  <div class="modal-content">
-    <button class="modal-close" type="button" aria-label="Tutup detail buku">&#215;</button>
-    <div class="modal-cover"><i aria-hidden="true"></i></div>
-    <div class="modal-details">
-      <h2 id="bookModalTitle" class="modal-title"></h2>
-      <div class="modal-author"></div>
-      <div class="modal-meta">
-        <span class="modal-year"></span>
-        <span class="modal-rating"></span>
-        <span class="modal-pages"></span>
-      </div>
-      <div class="modal-genre"></div>
-      <div class="modal-actions">
-        <button class="btn-read" type="button" disabled><i class="fas fa-book-reader" aria-hidden="true"></i> Isi bab belum tersedia</button>
-        <button class="btn-collection" type="button" aria-pressed="true"><i class="far fa-bookmark" aria-hidden="true"></i> Favorit</button>
-        <a class="btn-detail" href="buku.html"><i class="fas fa-arrow-right"></i> Lihat detail</a>
-      </div>
-      <div class="modal-synopsis"></div>
-      <div class="modal-quote">
-        <small class="modal-quote-type"></small>
-        <span class="modal-quote-text"></span>
-      </div>
-      <p class="collection-feedback" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-</dialog>
+<?php render_partial('book-modal', array (
+  'collectionLabel' => 'Favorit',
+  'collectionPressed' => 'true',
+)); ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -1143,7 +1084,7 @@ document.addEventListener('DOMContentLoaded', function() {
     collectionFeedback.textContent = savedState === null ? 'Koleksi tidak dapat dibaca di browser ini.' : '';
     if (detailLink) {
       const slug = createBookSlug(title);
-      detailLink.href = slug ? 'buku.html?id=' + encodeURIComponent(slug) : 'buku.html';
+      detailLink.href = slug ? 'buku.php?id=' + encodeURIComponent(slug) : 'buku.php';
     }
 
     lastFocusedElement = document.activeElement;
@@ -1157,7 +1098,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     if (!window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
-    window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
+    window.location.href = 'reader.php?id=' + encodeURIComponent(currentBook.id);
   });
 
   // Close modal

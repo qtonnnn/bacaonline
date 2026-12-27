@@ -1,17 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Masuk ke panel admin AryaBook.">
-    <!-- Bukan pengganti pemeriksaan akses di server. -->
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <title>Masuk · Admin AryaBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <?php render_partial('admin/head', array (
+  'title' => 'Masuk Admin · AryaBook',
+  'description' => 'Halaman masuk panel admin AryaBook.',
+)); ?>
     <style>
         :root {
             --latar: #faf9f6;
@@ -201,11 +198,10 @@
     </style>
 </head>
 <body>
-    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
-    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <?php render_partial('admin/banner'); ?>
     <header class="page-header">
         <span class="brand">AryaBook · Admin</span>
-        <a class="site-link" href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
+        <a class="site-link" href="../index.php"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
     </header>
     <main>
         <section class="login-card" aria-labelledby="loginHeading">
@@ -249,7 +245,7 @@
 
         const currentSession = readAdminSession();
         if (currentSession.session) {
-            window.location.replace('index.html');
+            window.location.replace('index.php');
         } else if (currentSession.unavailable) {
             loginStatus.textContent = 'Penyimpanan browser tidak tersedia. Sesi demo tidak dapat dibuat.';
         }
@@ -305,7 +301,7 @@
             }
 
             passwordField.value = '';
-            window.location.href = 'index.html';
+            window.location.href = 'index.php';
         });
     </script>
 </body>

@@ -1,17 +1,14 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Kelola daftar dan filter buku di panel admin AryaBook.">
-    <!-- Bukan pengganti pemeriksaan akses di server. -->
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <title>Buku · Admin AryaBook</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <?php render_partial('admin/head', array (
+  'title' => 'Buku · Admin AryaBook',
+  'description' => 'Kelola katalog buku admin AryaBook.',
+)); ?>
     <style>
         :root {
             --latar: #faf9f6; --permukaan: #fffefa; --teks: #2c2c2c; --redup: #625c55;
@@ -118,29 +115,15 @@
     </style>
 </head>
 <body>
-    <!-- Keamanan sungguhan harus berada di sisi server: sesi PHP, pemeriksaan peran di setiap halaman admin, hash kata sandi dengan password_hash, dan token CSRF pada setiap form. Pemeriksaan JavaScript ini hanya simulasi dan tidak memberi keamanan apa pun. -->
-    <div class="prototype-banner">Mode prototipe: tidak ada autentikasi sungguhan; data hanya tersimpan di browser ini.</div>
+    <?php render_partial('admin/banner'); ?>
     <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
         <h1 id="accessHeading">Akses khusus admin</h1>
         <p id="accessMessage">Masuk dengan sesi demo untuk membuka daftar buku.</p>
-        <a class="primary-link" href="masuk.html">Masuk admin</a>
-        <a href="../index.html">Lihat situs</a>
+        <a class="primary-link" href="masuk.php">Masuk admin</a>
+        <a href="../index.php">Lihat situs</a>
     </section>
     <div class="admin-layout" id="adminLayout" hidden>
-        <button class="sidebar-scrim" id="sidebarScrim" type="button" aria-label="Tutup menu admin" hidden></button>
-        <aside class="admin-sidebar" id="adminSidebar" aria-label="Navigasi admin">
-            <button class="sidebar-close" id="closeMenu" type="button" aria-label="Tutup navigasi">Tutup menu</button>
-            <p class="sidebar-brand">AryaBook<span>PANEL ADMIN</span></p>
-            <nav class="admin-nav">
-                <a href="index.html"><i class="fas fa-th-large" aria-hidden="true"></i> Dasbor</a>
-                <a href="buku.html" aria-current="page"><i class="fas fa-book" aria-hidden="true"></i> Buku</a>
-                <a href="buku-form.html"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
-                <div class="nav-separator"></div>
-                <a href="../index.html"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
-                <button id="logoutButton" type="button"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
-            </nav>
-            <div class="sidebar-spacer"></div>
-        </aside>
+        <?php render_partial('admin/sidebar', ['activeNav' => 'buku']); ?>
         <main class="admin-main">
             <header class="topbar">
                 <button class="menu-toggle" id="openMenu" type="button" aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
@@ -150,7 +133,7 @@
             <div class="content-wrap">
                 <div class="page-heading">
                     <div><h2>Katalog buku</h2><p>Cari, saring, dan kelola buku sebagai admin.</p></div>
-                    <a class="primary-link" href="buku-form.html"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
+                    <a class="primary-link" href="buku-form.php"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
                 </div>
                 <p class="data-note">Data tersimpan di salinan browser ini saja. Perubahan tidak memengaruhi situs publik.</p>
                 <p class="storage-error" id="storageError" role="alert" hidden></p>
@@ -186,7 +169,7 @@
                     <section class="empty-state" id="noBooksState" aria-labelledby="noBooksHeading" hidden>
                         <h3 id="noBooksHeading">Belum ada buku</h3>
                         <p>Tambahkan buku pertama untuk mulai mengisi katalog admin.</p>
-                        <a class="primary-link" href="buku-form.html">Tambah buku</a>
+                        <a class="primary-link" href="buku-form.php">Tambah buku</a>
                     </section>
                     <section class="empty-state" id="noResultsState" aria-labelledby="noResultsHeading" hidden>
                         <h3 id="noResultsHeading">Tidak ada hasil</h3>
@@ -196,7 +179,7 @@
                 </section>
             </div>
         </main>
-        <footer class="admin-footer">Panel admin prototipe · AryaBook</footer>
+        <?php render_partial('admin/footer'); ?>
     </div>
     <dialog id="deleteDialog" role="dialog" aria-modal="true" aria-labelledby="deleteHeading" aria-describedby="deleteMessage">
         <h2 id="deleteHeading">Hapus buku?</h2>
@@ -399,7 +382,7 @@
 
                     actions.className = 'row-actions';
                     editLink.className = 'small-link';
-                    editLink.href = 'buku-form.html?id=' + encodeURIComponent(book.id);
+                    editLink.href = 'buku-form.php?id=' + encodeURIComponent(book.id);
                     editLink.textContent = 'Ubah';
                     statusButton.className = 'small-button';
                     statusButton.type = 'button';
@@ -501,7 +484,7 @@
             document.getElementById('logoutButton').addEventListener('click', function () {
                 try {
                     localStorage.removeItem(ADMIN_SESSION_KEY);
-                    window.location.href = 'masuk.html';
+                    window.location.href = 'masuk.php';
                 } catch (error) {
                     storageError.textContent = 'Sesi demo tidak dapat dihapus. Periksa penyimpanan browser.';
                     storageError.hidden = false;

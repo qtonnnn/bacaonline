@@ -29,10 +29,10 @@
     function getLoginUrl(nextPath) {
         let target = nextPath;
         if (!target) {
-            const fileName = (window.location.pathname.split('/').pop() || 'index.html');
+            const fileName = (window.location.pathname.split('/').pop() || 'index.php');
             target = fileName + (window.location.search || '');
         }
-        return 'masuk.html?next=' + encodeURIComponent(target);
+        return 'masuk.php?next=' + encodeURIComponent(target);
     }
 
     function renderLoginPrompt(container, message) {
@@ -128,7 +128,7 @@
         actions.className = 'membership-modal-actions';
 
         const planLink = document.createElement('a');
-        planLink.href = 'bisnis.html';
+        planLink.href = 'bisnis.php';
         planLink.className = 'membership-modal-primary';
         planLink.textContent = 'Lihat Arya Plus';
 
@@ -360,7 +360,7 @@
         label.className = 'akun-nama';
         label.textContent = tampil;
         tautan.appendChild(label);
-        tautan.href = 'koleksi.html';
+        tautan.href = 'koleksi.php';
         tautan.setAttribute('aria-label', 'Akun ' + nama);
 
         var keluar = document.createElement('button');
@@ -371,7 +371,7 @@
             try {
                 localStorage.removeItem('pp_session');
             } catch (err) {}
-            window.location.href = 'index.html';
+            window.location.href = 'index.php';
         });
         tautan.parentNode.appendChild(keluar);
     }
