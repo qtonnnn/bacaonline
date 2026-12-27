@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Jelajah katalog buku Pustaka Purnama · Temukan fiksi, nonfiksi, dan pilihan editor.">
+    <meta name="description" content="Jelajah katalog buku AryaBook · Temukan fiksi, nonfiksi, dan pilihan editor.">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Jelajah · Pustaka Purnama">
-    <meta property="og:description" content="Jelajah katalog buku Pustaka Purnama · Temukan fiksi, nonfiksi, dan pilihan editor.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="Jelajah · AryaBook">
+    <meta property="og:description" content="Jelajah katalog buku AryaBook · Temukan fiksi, nonfiksi, dan pilihan editor.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Jelajah · Pustaka Purnama">
-    <meta name="twitter:description" content="Jelajah katalog buku Pustaka Purnama · Temukan fiksi, nonfiksi, dan pilihan editor.">
+    <meta name="twitter:title" content="Jelajah · AryaBook">
+    <meta name="twitter:description" content="Jelajah katalog buku AryaBook · Temukan fiksi, nonfiksi, dan pilihan editor.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Jelajah · Pustaka Purnama</title>
+    <title>Jelajah · AryaBook</title>
     <!-- Font & Icons (konsisten dengan beranda) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -396,30 +396,19 @@
             }
         }
 
-        @media (max-width: 550px) {
+        @media (max-width: 600px) {
             .explore-grid, .rec-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
             .catalog-search {
                 max-width: 100%;
-            }
-            .logo-area {
-                max-width: 100%;
-                flex-wrap: wrap;
-                gap: 4px;
-            }
-            .logo-text {
-                font-size: 1.7rem;
-            }
-            .logo-sub {
-                margin-left: 4px;
-                font-size: 0.75rem;
-                letter-spacing: 2px;
             }
             .filter-bar {
                 flex-direction: column;
                 align-items: stretch;
                 gap: 1rem;
+                padding: 1rem;
+                border-radius: 20px;
             }
             .filter-tabs {
                 width: 100%;
@@ -445,11 +434,6 @@
                 flex: 1;
                 min-width: 0;
             }
-            .nav-links {
-                max-width: 100%;
-                flex-wrap: wrap;
-                gap: 0.8rem;
-            }
         }
 </style>
 <script>
@@ -469,6 +453,9 @@ document.addEventListener('DOMContentLoaded', function() {
   const activeFilterLabel = document.getElementById('activeFilterLabel');
   const emptyState = document.getElementById('catalogEmptyState');
   const {
+    isLoggedIn,
+    canAccessBook,
+    renderLoginPrompt,
     createBookSlug,
     isBookSaved,
     toggleCollection,
@@ -532,6 +519,10 @@ document.addEventListener('DOMContentLoaded', function() {
     syncCollectionButton(button, savedState === true, ' Simpan ke koleksi', ' Hapus dari koleksi');
 
     button.addEventListener('click', function() {
+      if (!isLoggedIn()) {
+        renderLoginPrompt(feedback, 'Masuk untuk menyimpan.');
+        return;
+      }
       const isSaved = toggleCollection(book);
       if (isSaved === null) {
         feedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
@@ -560,6 +551,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
   collectionButton.addEventListener('click', function() {
     if (!currentBook) return;
+    if (!isLoggedIn()) {
+      renderLoginPrompt(collectionFeedback, 'Masuk untuk menyimpan buku ke koleksimu.');
+      return;
+    }
     const isSaved = toggleCollection(currentBook);
     if (isSaved === null) {
       collectionFeedback.textContent = 'Koleksi tidak dapat diperbarui di browser ini.';
@@ -656,7 +651,7 @@ document.addEventListener('DOMContentLoaded', function() {
       const quoteType = this.dataset.quoteType;
       const iconClass = this.querySelector('i').className;
       currentBook = createBookFromCover(this);
-      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca');
+      window.PustakaPurnama.syncReadButton(readButton, currentBook.id, 'Mulai Baca', currentBook);
       const savedState = isBookSaved(currentBook.id);
       
       document.querySelector('.modal-title').textContent = displayValue(title);
@@ -682,7 +677,12 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   
   readButton.addEventListener('click', () => {
-    if (!currentBook || !window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
+    if (!currentBook) return;
+    if (!canAccessBook(currentBook)) {
+      window.PustakaPurnama.openMembershipModal(currentBook);
+      return;
+    }
+    if (!window.PustakaPurnama.hasReadableChapters(currentBook.id)) return;
     window.location.href = 'reader.html?id=' + encodeURIComponent(currentBook.id);
   });
 
@@ -708,7 +708,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <header class="main-header">
         <div class="logo-area">
             <i class="fas fa-feather-alt logo-icon"></i>
-            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-text">AryaBook</span>
             <span class="logo-sub">JELAJAH</span>
         </div>
         <div class="nav-links">
@@ -1035,7 +1035,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     <!-- footer (sama) -->
     <footer class="main-footer">
-        <div>© 2025 Pustaka Purnama · Baca dengan rasa</div>
+        <div>© 2025 AryaBook · Baca dengan rasa</div>
         <div class="footer-links">
             <a href="#">Privasi</a>
             <a href="#">Bantuan</a>

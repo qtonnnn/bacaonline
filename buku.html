@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta name="description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <meta property="og:type" content="book">
     <meta property="og:locale" content="id_ID">
-    <meta property="og:site_name" content="Pustaka Purnama">
-    <meta property="og:title" content="Detail Buku · Pustaka Purnama">
-    <meta property="og:description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta property="og:site_name" content="AryaBook">
+    <meta property="og:title" content="Detail Buku · AryaBook">
+    <meta property="og:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Detail Buku · Pustaka Purnama">
-    <meta name="twitter:description" content="Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.">
+    <meta name="twitter:title" content="Detail Buku · AryaBook">
+    <meta name="twitter:description" content="Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <title>Detail Buku · Pustaka Purnama</title>
+    <title>Detail Buku · AryaBook</title>
     <!-- Font & Icons (konsisten dengan halaman lain) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,7 +166,7 @@
         .book-hero {
             display: flex;
             flex-direction: column;
-            gap: 2rem;
+            gap: 0;
             margin-bottom: 3.5rem;
             padding-bottom: 3rem;
             border-bottom: 1px solid #e0dcd3;
@@ -176,7 +176,7 @@
             width: 100%;
             max-width: 260px;
             aspect-ratio: 2 / 3;
-            margin: 0 auto;
+            margin: 0 auto 2rem;
             border-radius: 18px;
             border: 1px solid #e0dcd3;
             box-shadow: 0 18px 36px -14px rgba(70, 50, 35, 0.16);
@@ -634,10 +634,16 @@
 
         /* === RESPONSIF (mobile-first: 375px -> 768px -> desktop) === */
         @media (max-width: 600px) {
+            .similar-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
             .book-hero {
-                flex-direction: row;
+                display: grid;
+                grid-template-columns: 120px minmax(0, 1fr);
+                column-gap: 1rem;
+                row-gap: 1rem;
                 align-items: flex-start;
-                gap: 1rem;
                 margin-bottom: 2.5rem;
                 padding-bottom: 2rem;
             }
@@ -674,6 +680,8 @@
             }
 
             .hero-actions {
+                grid-column: 1 / -1;
+                width: 100%;
                 gap: 0.5rem;
             }
 
@@ -709,9 +717,11 @@
 
         @media (min-width: 768px) {
             .book-hero {
-                flex-direction: row;
+                display: grid;
+                grid-template-columns: 260px minmax(0, 1fr);
+                column-gap: 3rem;
+                row-gap: 0;
                 align-items: flex-start;
-                gap: 3rem;
             }
 
             .hero-cover {
@@ -724,6 +734,7 @@
             }
 
             .hero-actions {
+                grid-column: 2;
                 flex-direction: row;
                 flex-wrap: wrap;
             }
@@ -767,7 +778,7 @@
     <header class="main-header">
         <div class="logo-area">
             <i class="fas fa-feather-alt logo-icon" aria-hidden="true"></i>
-            <span class="logo-text">Pustaka Purnama</span>
+            <span class="logo-text">AryaBook</span>
             <span class="logo-sub">JELAJAH</span>
         </div>
         <nav class="nav-links" aria-label="Navigasi utama">
@@ -787,205 +798,23 @@
     <main id="bookMain"></main>
 
     <footer class="main-footer">
-        <div>© 2025 Pustaka Purnama · Baca dengan rasa</div>
+        <div>© 2025 AryaBook · Baca dengan rasa</div>
         <div class="footer-links">
             <a href="#">Privasi</a>
             <a href="#">Bantuan</a>
             <a href="#">Kontak</a>
-            <a href="#" aria-label="Instagram Pustaka Purnama"><i class="fab fa-instagram" aria-hidden="true"></i></a>
-            <a href="#" aria-label="Twitter Pustaka Purnama"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram AryaBook"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Twitter AryaBook"><i class="fab fa-twitter" aria-hidden="true"></i></a>
         </div>
     </footer>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="books-data.js"></script>
 <script>
-// Data sementara untuk prototipe statis; akan diganti query database saat pindah ke PHP (buku.php?id=...).
-const BOOKS = [
-    {
-        id: 'laut-bercerita',
-        title: 'Laut Bercerita',
-        author: 'Leila S. Chudori',
-        year: '2017',
-        rating: '4.8',
-        genre: 'Fiksi Sejarah',
-        pages: '342',
-        synopsis: 'Novel sejarah Leila S. Chudori ini mengisahkan perjuangan intelektual di era Orde Baru. Melalui kisah Mai dan teman-temannya, buku ini mengeksplorasi tema pengkhianatan, cinta, dan pencarian jati diri di tengah tekanan politik.',
-        quote: "'Kita harus berani memilih, meski pilihan itu menyakitkan.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-1',
-        icon: 'fas fa-feather'
-    },
-    {
-        id: 'ronggeng-dukuh-paruk',
-        title: 'Ronggeng Dukuh Paruk',
-        author: 'Ahmad Tohari',
-        year: '1982',
-        rating: '4.9',
-        genre: 'Fiksi Desa',
-        pages: '306',
-        synopsis: 'Kisah tragis Srintil, penari ronggeng di Dukuh Paruk, yang menjadi simbol kebebasan di tengah kemiskinan dan tradisi desa. Novel trilogi ini menggambarkan konflik antara hasrat individu dan norma sosial masyarakat Jawa.',
-        quote: "'Ronggeng bukan hanya tarian, tapi juga pemberontakan.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-2',
-        icon: 'fas fa-tree'
-    },
-    {
-        id: 'pulang',
-        title: 'Pulang',
-        author: 'Leila S. Chudori',
-        year: '2012',
-        rating: '4.7',
-        genre: 'Fiksi Keluarga',
-        pages: '',
-        synopsis: "Dimas Suryo, seorang penggiat seni dari Indonesia yang terdampar di Paris selama 22 tahun, berjuang untuk pulang ke tanah air. Novel ini mengisahkan perjuangan keluarga, pengorbanan, dan makna 'pulang' bagi diaspora.",
-        quote: "'Pulang bukan hanya soal tempat, tapi hati.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-3',
-        icon: 'fas fa-mountain'
-    },
-    {
-        id: 'cantik-itu-luka',
-        title: 'Cantik Itu Luka',
-        author: 'Eka Kurniawan',
-        year: '2002',
-        rating: '4.6',
-        genre: 'Magis Realisme',
-        pages: '500',
-        synopsis: 'Novel magis Eka Kurniawan mengisahkan sejarah keluarga dan bangsa Indonesia melalui tiga generasi perempuan. Dari masa penjajahan Jepang hingga era Soeharto, cerita penuh kekerasan, cinta, dan mistisisme Jawa.',
-        quote: "'Cantik itu luka, karena selalu ada yang ingin melukainya.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-4',
-        icon: 'fas fa-crown'
-    },
-    {
-        id: 'bumi-manusia',
-        title: 'Bumi Manusia',
-        author: 'Pramoedya Ananta Toer',
-        year: '1980',
-        rating: '4.9',
-        genre: 'Sastra Kolonial',
-        pages: '268',
-        synopsis: 'Buku pertama Tetralogi Buru ini mengisahkan Minke, pemuda Jawa cerdas yang terdidik di sekolah Belanda. Melalui kisah cintanya dengan Annelies, Pramoedya menggambarkan kesadaran nasionalisme dan perjuangan melawan kolonialisme.',
-        quote: "'Manusia Indonesia harus bangkit dari tanah dan budayanya sendiri.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-5',
-        icon: 'fas fa-cloud-sun'
-    },
-    {
-        id: 'gadis-kretek',
-        title: 'Gadis Kretek',
-        author: 'Ratih Kumala',
-        year: '2012',
-        rating: '4.5',
-        genre: 'Fiksi Sejarah',
-        pages: '384',
-        synopsis: 'Menjelang ajalnya, Soeraja, pemilik pabrik kretek, menyebut nama Jeng Yah. Tiga anaknya menelusuri siapa perempuan itu dan menemukan kisah cinta, persaingan, dan ambisi di balik industri kretek Indonesia sejak masa kolonial.',
-        quote: "'Dari asap kretek lahir mimpi besar.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-6',
-        icon: 'fas fa-compass'
-    },
-    {
-        id: 'perahu-kertas',
-        title: 'Perahu Kertas',
-        author: 'Dee Lestari',
-        year: '2009',
-        rating: '4.7',
-        genre: 'Romansa',
-        pages: '448',
-        synopsis: 'Dee Lestari menyajikan kisah cinta Kugy dan Keenan yang terhubung melalui lagu dan buku anak. Novel romansa ini juga mengeksplorasi passion menulis, bermusik, dan bagaimana seni menyatukan jiwa-jiwa yang berbeda.',
-        quote: "'Cinta sejati ditemukan di tempat yang tak terduga.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-7',
-        icon: 'fas fa-water'
-    },
-    {
-        id: 'laskar-pelangi',
-        title: 'Laskar Pelangi',
-        author: 'Andrea Hirata',
-        year: '2005',
-        rating: '4.9',
-        genre: 'Semi-Autobiografi',
-        pages: '508',
-        synopsis: 'Ikal dan teman-temannya berjuang mengejar mimpi di Belitung miskin. Kisah nyata tentang persahabatan, Lintang, murid cerdas yang menempuh perjalanan jauh setiap hari ke sekolah, dan semangat belajar anak desa yang menginspirasi jutaan pembaca.',
-        quote: "'Kegagalan hanyalah awal dari kisah sukses.'",
-        quoteType: 'Teks contoh, bukan kutipan buku',
-        coverClass: 'cover-8',
-        icon: 'fas fa-moon'
-    },
-    {
-        id: 'sang-pemimpi',
-        title: 'Sang Pemimpi',
-        author: 'Andrea Hirata',
-        year: '2006',
-        rating: '4.7',
-        genre: 'Fiksi',
-        pages: '',
-        synopsis: 'Ikal dan Arai menjalani masa remaja di Belitung sambil menjaga cita-cita untuk melanjutkan pendidikan. Perjalanan mereka memperlihatkan arti persahabatan, ketekunan, dan keberanian untuk membayangkan hidup yang lebih luas.',
-        quote: 'Kisah tentang persahabatan dan cita-cita yang bertahan di tengah keterbatasan.',
-        quoteType: 'Catatan editorial, bukan kutipan buku',
-        coverClass: 'cover-7',
-        icon: 'fas fa-user'
-    },
-    {
-        id: 'filosofi-teras',
-        title: 'Filosofi Teras',
-        author: 'Henry Manampiring',
-        year: '2018',
-        rating: '4.9',
-        genre: 'Filsafat',
-        pages: '',
-        synopsis: 'Pengantar praktis tentang Stoisisme dan penerapannya dalam kehidupan sehari-hari. Buku ini mengajak pembaca membedakan hal yang berada dalam kendali diri, mengelola respons terhadap keadaan, dan membangun ketangguhan menghadapi tekanan.',
-        quote: 'Panduan untuk memilah hal yang dapat kita kendalikan dari hal yang perlu kita hadapi dengan jernih.',
-        quoteType: 'Catatan editorial, bukan kutipan buku',
-        coverClass: 'cover-8',
-        icon: 'fas fa-brain'
-    },
-    {
-        id: 'cosmos',
-        title: 'Cosmos',
-        author: 'Carl Sagan',
-        year: '1980',
-        rating: '4.9',
-        genre: 'Sains',
-        pages: '',
-        synopsis: 'Carl Sagan membawa pembaca menelusuri sejarah alam semesta, perkembangan pengetahuan astronomi, dan hubungan manusia dengan kosmos. Penjelasan sains disajikan melalui gambaran besar tentang ruang, waktu, dan kehidupan.',
-        quote: 'Perjalanan sains yang menempatkan kehidupan manusia dalam keluasan alam semesta.',
-        quoteType: 'Catatan editorial, bukan kutipan buku',
-        coverClass: 'cover-9',
-        icon: 'fas fa-flask'
-    },
-    {
-        id: 'negeri-5-menara',
-        title: 'Negeri 5 Menara',
-        author: 'A. Fuadi',
-        year: '2009',
-        rating: '',
-        genre: 'Fiksi',
-        pages: '',
-        synopsis: 'Alif meninggalkan kampung halamannya untuk belajar di sebuah pesantren di Jawa Timur. Bersama teman-teman barunya, ia menghadapi kehidupan asrama, pelajaran, dan cita-cita yang tumbuh dari pengalaman mereka.',
-        quote: 'Kisah tentang pendidikan, persahabatan, dan cita-cita yang tumbuh bersama.',
-        quoteType: 'Catatan editorial, bukan kutipan buku',
-        coverClass: 'cover-3',
-        icon: 'fas fa-mountain'
-    },
-    {
-        id: 'supernova',
-        title: 'Supernova',
-        author: 'Dee Lestari',
-        year: '2001',
-        rating: '',
-        genre: 'Fiksi',
-        pages: '',
-        synopsis: 'Novel pertama dalam rangkaian Supernova ini merangkai kisah cinta dengan pertanyaan tentang sains, keyakinan, dan pencarian makna. Berbagai sudut pandang bertemu dalam cerita yang menghubungkan pengalaman pribadi dengan gagasan yang lebih luas.',
-        quote: 'Kisah yang mempertemukan cinta, pengetahuan, dan pencarian makna.',
-        quoteType: 'Catatan editorial, bukan kutipan buku',
-        coverClass: 'cover-4',
-        icon: 'fas fa-compass'
-    }
-];
+// Data sementara dimuat dari books-data.js; akan diganti query database saat pindah ke PHP (buku.php?id=...).
+const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
 
 function fallbackText(value, fallback = 'Belum tersedia') {
     const trimmed = String(value || '').trim();
@@ -1107,7 +936,7 @@ function updateMetaDescription(text) {
     if (!metaDesc) return;
     const clean = String(text || '').trim();
     if (!clean) {
-        metaDesc.setAttribute('content', 'Detail buku di Pustaka Purnama · Baca buku online dengan tampilan tenang dan elegan.');
+        metaDesc.setAttribute('content', 'Detail buku di AryaBook · Baca buku online dengan tampilan tenang dan elegan.');
         return;
     }
     const truncated = clean.length > 150 ? clean.slice(0, 147).trimEnd() + '...' : clean;
@@ -1115,8 +944,8 @@ function updateMetaDescription(text) {
 }
 
 function renderNotFound(main) {
-    document.title = 'Buku Tidak Ditemukan · Pustaka Purnama';
-    updateMetaDescription('Buku yang kamu cari tidak ditemukan di Pustaka Purnama.');
+    document.title = 'Buku Tidak Ditemukan · AryaBook';
+    updateMetaDescription('Buku yang kamu cari tidak ditemukan di AryaBook.');
 
     const box = document.createElement('section');
     box.className = 'not-found-box';
@@ -1169,8 +998,8 @@ function renderNotFound(main) {
 }
 
 function renderBookDetail(main, book) {
-    document.title = book.title + ' · Pustaka Purnama';
-    updateMetaDescription(book.synopsis || ('Baca ' + book.title + ' oleh ' + book.author + ' di Pustaka Purnama.'));
+    document.title = book.title + ' · AryaBook';
+    updateMetaDescription(book.synopsis || ('Baca ' + book.title + ' oleh ' + book.author + ' di AryaBook.'));
 
     // 1. Breadcrumb
     const breadcrumb = document.createElement('nav');
@@ -1266,11 +1095,16 @@ function renderBookDetail(main, book) {
     actions.className = 'hero-actions';
 
     const collectionHelpers = window.PustakaPurnama;
+    const isMemberBlocked = !collectionHelpers.canAccessBook(book);
     const readButton = document.createElement('button');
     readButton.type = 'button';
     readButton.className = 'btn-read';
-    collectionHelpers.syncReadButton(readButton, book.id, 'Mulai Baca');
+    collectionHelpers.syncReadButton(readButton, book.id, 'Mulai Baca', book);
     readButton.addEventListener('click', function () {
+        if (isMemberBlocked) {
+            collectionHelpers.openMembershipModal(book);
+            return;
+        }
         if (!collectionHelpers.hasReadableChapters(book.id)) return;
         window.location.href = 'reader.html?id=' + encodeURIComponent(book.id);
     });
@@ -1287,6 +1121,13 @@ function renderBookDetail(main, book) {
     );
 
     collectionBtn.addEventListener('click', function () {
+        if (!collectionHelpers.isLoggedIn()) {
+            showToast('Masuk terlebih dahulu untuk menyimpan buku ke koleksi.');
+            window.setTimeout(function () {
+                window.location.href = collectionHelpers.getLoginUrl();
+            }, 900);
+            return;
+        }
         const isSaved = collectionHelpers.toggleCollection({
             ...book,
             collectionStatus: 'ingin'
@@ -1322,10 +1163,10 @@ function renderBookDetail(main, book) {
     info.appendChild(titleEl);
     info.appendChild(authorEl);
     info.appendChild(metaRow);
-    info.appendChild(actions);
 
     hero.appendChild(cover);
     hero.appendChild(info);
+    hero.appendChild(actions);
     article.appendChild(hero);
 
     // 3. Sinopsis
@@ -1368,7 +1209,8 @@ function renderBookDetail(main, book) {
         ['Penulis', fallbackText(book.author)],
         ['Genre', fallbackText(book.genre)],
         ['Tahun terbit', fallbackText(book.year)],
-        ['Jumlah halaman', book.pages ? book.pages + ' halaman' : 'Belum tersedia']
+        ['Jumlah halaman', book.pages ? book.pages + ' halaman' : 'Belum tersedia'],
+        ['Akses', book.akses === 'anggota' ? 'Khusus anggota' : 'Gratis']
     ];
 
     infoItems.forEach(([label, value]) => {
@@ -1397,7 +1239,17 @@ function renderBookDetail(main, book) {
     chapterSection.appendChild(chapterHeading);
     const chapterUnavailable = document.createElement('p');
     chapterUnavailable.className = 'chapter-unavailable';
-    chapterUnavailable.textContent = 'Isi bab belum tersedia.';
+    if (isMemberBlocked) {
+        chapterUnavailable.appendChild(document.createTextNode('Buku ini khusus untuk anggota. '));
+        const membershipLink = document.createElement('a');
+        membershipLink.href = 'bisnis.html';
+        membershipLink.textContent = 'Lihat keanggotaan';
+        membershipLink.style.color = '#7a5d4a';
+        membershipLink.style.fontWeight = '500';
+        chapterUnavailable.appendChild(membershipLink);
+    } else {
+        chapterUnavailable.textContent = 'Isi bab belum tersedia.';
+    }
     chapterSection.appendChild(chapterUnavailable);
     article.appendChild(chapterSection);
 

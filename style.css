@@ -1,4 +1,4 @@
-/* Gaya bersama Pustaka Purnama (halaman publik) */
+/* Gaya bersama AryaBook (halaman publik) */
 * {
     margin: 0;
     padding: 0;
@@ -195,6 +195,139 @@ body {
 
 .footer-links a:hover {
     color: #7a5d4a;
+}
+
+/* === MODAL KHUSUS ANGGOTA === */
+.membership-modal {
+    border: 1px solid #e0dcd3;
+    border-radius: 20px;
+    padding: 0;
+    background: #faf9f6;
+    color: #2c2c2c;
+    max-width: 440px;
+    width: calc(100% - 2rem);
+    margin: auto;
+    box-shadow: 0 20px 44px -16px rgba(44, 34, 24, 0.24);
+}
+
+.membership-modal::backdrop {
+    background: rgba(34, 28, 22, 0.48);
+}
+
+.membership-modal-inner {
+    position: relative;
+    padding: 2.2rem 2rem 1.8rem;
+    text-align: center;
+}
+
+.membership-modal-close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: #5e4739;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.membership-modal-close:hover {
+    background: #ede7de;
+}
+
+.membership-modal-icon {
+    font-size: 1.9rem;
+    color: #7a5d4a;
+    margin-bottom: 0.85rem;
+}
+
+.membership-modal h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #1f1e1c;
+    margin-bottom: 0.6rem;
+}
+
+.membership-modal-desc {
+    color: #4f4940;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin-bottom: 1.4rem;
+}
+
+.membership-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.membership-modal-primary,
+.membership-modal-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.75rem 1.4rem;
+    border-radius: 40px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.membership-modal-primary {
+    background: #7a5d4a;
+    border: 1px solid #7a5d4a;
+    color: #ffffff;
+}
+
+.membership-modal-primary:hover {
+    background: #5e4739;
+    border-color: #5e4739;
+}
+
+.membership-modal-secondary {
+    background: transparent;
+    border: 1px solid #b7a089;
+    color: #5e4739;
+}
+
+.membership-modal-secondary:hover {
+    background: #f0ebe3;
+    border-color: #7a5d4a;
+}
+
+.membership-modal-note {
+    margin-top: 1.1rem;
+    font-size: 0.82rem;
+    color: #6b635a;
+    line-height: 1.5;
+}
+
+.membership-modal-close:focus-visible,
+.membership-modal-primary:focus-visible,
+.membership-modal-secondary:focus-visible {
+    outline: 2px solid #7a5d4a;
+    outline-offset: 3px;
+}
+
+.is-member-locked {
+    background: #ede7de !important;
+    border-color: #b7a089 !important;
+    color: #5e4739 !important;
+    cursor: pointer !important;
+}
+
+.is-member-locked:hover {
+    background: #e3dbce !important;
+    border-color: #7a5d4a !important;
 }
 
 /* === MODAL DETAIL BUKU === */
@@ -458,7 +591,7 @@ body {
     }
 
     .modal-details {
-        padding: 3.5rem 1.25rem 1.25rem;
+        padding: 1.25rem;
     }
 
     .modal-title {
@@ -482,16 +615,28 @@ body {
     }
 
     .modal-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.6rem;
         margin-bottom: 1.25rem;
+    }
+
+    .book-modal .modal-actions .btn-read {
+        grid-column: 1 / -1;
     }
 
     .book-modal .btn-read,
     .book-modal .btn-collection,
     .book-modal .btn-detail {
         min-height: 44px;
-        padding: 0.75rem 1rem;
+        width: 100%;
+        min-width: 0;
+        padding: 0.75rem 0.5rem;
         font-size: 0.9rem;
+    }
+
+    .book-modal .modal-actions .btn-detail {
+        justify-content: center;
     }
 
     .modal-synopsis {
@@ -557,9 +702,10 @@ body {
         gap: 0.9rem;
         overflow-x: auto;
         overflow-y: hidden;
-        padding-bottom: 0.25rem;
+        padding: 0 1.25rem 0.25rem 0;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
+        box-shadow: inset -12px 0 8px -8px rgba(122, 93, 74, 0.35);
     }
 
     html body .nav-links::-webkit-scrollbar {
@@ -584,6 +730,16 @@ body {
         justify-self: end;
     }
 
+    html body .main-header:has(.btn-keluar) .akun-nama {
+        max-width: clamp(3em, 18vw, 6em);
+    }
+
+    html body .main-header:has(.btn-keluar) .logo-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
     html body .user-actions > a {
         display: inline-flex;
         align-items: center;
@@ -599,17 +755,31 @@ body {
     }
 
     html body .main-header:has(.btn-keluar) {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 
     html body .main-header:has(.btn-keluar) .user-actions {
-        grid-column: 1;
-        grid-row: 3;
-        justify-self: start;
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
     }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 450px) {
+    html body .main-header:has(.btn-keluar) .logo-icon {
+        display: none;
+    }
+
+    html body .main-header:has(.btn-keluar) .logo-text {
+        font-size: 1.15rem;
+    }
+
+    html body .main-header:has(.btn-keluar) .akun-nama {
+        max-width: 4.5em;
+    }
+}
+
+@media (max-width: 600px) {
     .footer-links {
         flex-wrap: wrap;
         gap: 1rem 1.5rem;
@@ -623,5 +793,13 @@ body {
 
     html body .logo-text {
         font-size: 1.2rem;
+    }
+
+    .book-modal .modal-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .book-modal .modal-actions .btn-read {
+        grid-column: 1;
     }
 }
