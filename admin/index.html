@@ -494,23 +494,13 @@
         const ADMIN_BOOKS_KEY = 'pp_admin_books';
         // Data sementara dimuat dari ../books-data.js; akan diganti query database saat pindah ke PHP.
         const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
-        const SAMPLE_CHAPTERS = [
-            'Bab 1 · Permulaan',
-            'Bab 2 · Jejak Langkah',
-            'Bab 3 · Persimpangan',
-            'Bab 4 · Di Balik Kabut',
-            'Bab 5 · Menuju Purnama'
-        ];
-
         function createSeedBooks() {
             return BOOKS.map(function (book) {
                 return {
                     ...book,
                     status: 'terbit',
                     akses: 'gratis',
-                    bab: SAMPLE_CHAPTERS.map(function (judul) {
-                        return { judul: judul, isi: '' };
-                    }),
+                    bab: [],
                     updatedAt: ''
                 };
             });

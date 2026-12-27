@@ -667,8 +667,8 @@
             </a>
         </nav>
         <div class="book-context" aria-live="polite">
-            <p class="book-name" id="bookName">Contoh Buku · Penulis Contoh</p>
-            <p class="chapter-name" id="toolbarChapter">Bab 1: Halaman yang Menyimpan Hujan</p>
+            <p class="book-name" id="bookName">AryaBook</p>
+            <p class="chapter-name" id="toolbarChapter">Isi bab belum tersedia</p>
         </div>
         <div class="toolbar-actions">
             <button class="icon-button" id="openChapters" type="button" aria-label="Buka daftar bab" aria-haspopup="dialog" aria-controls="chapterDialog">
@@ -685,33 +685,15 @@
     <p class="progress-label" id="progressLabel" aria-live="off">Progres bab: 0%</p>
 
     <main>
-        <article class="reading-article" id="readingArticle">
-            <p class="chapter-kicker" id="chapterKicker">BAB 1</p>
-            <h1 id="chapterHeading">Halaman yang Menyimpan Hujan</h1>
-            <p class="chapter-byline" id="chapterByline">Contoh Buku · Penulis Contoh</p>
-            <span class="sample-mark">Teks contoh</span>
-            <div class="chapter-copy">
-                <p>Hujan turun sejak sore, mengetuk kaca perpustakaan dengan bunyi yang mula-mula riuh lalu perlahan menjadi seperti bisikan. Dari meja dekat jendela, Nara melihat halaman-halaman buku tua menguning di bawah cahaya lampu. Ia datang untuk mengembalikan sebuah atlas, tetapi langkah pulang terasa semakin jauh setiap kali langit menggelap.</p>
-                <p>Di rak paling belakang, ada satu buku yang tak pernah ia perhatikan sebelumnya. Sampulnya berwarna cokelat kusam, tanpa judul, hanya sebuah garis tipis menyerupai sungai. Ketika Nara menariknya, debu jatuh seperti serbuk kayu manis dan udara di sekelilingnya berbau tanah setelah hujan.</p>
-                <p>Buku itu terbuka pada halaman yang kosong. Nara hendak menutupnya, tetapi setitik air jatuh dari langit-langit tepat di tengah kertas. Perlahan, sebuah kalimat muncul di sana: “Ada tempat yang hanya dapat ditemukan oleh orang yang tidak tergesa-gesa.”</p>
-                <p>Ia membaca kalimat itu dua kali. Di luar, suara hujan mereda. Penjaga perpustakaan masih menyusun kartu katalog, seolah tak ada yang aneh. Nara menoleh kembali ke halaman tadi, dan melihat garis sungai pada sampulnya kini berkilau samar, seperti pantulan bulan di permukaan air.</p>
-                <p>Di bawah kalimat pertama, tinta baru membentuk sebuah peta kecil. Jalurnya berawal dari gambar perpustakaan, melewati jembatan yang tidak pernah Nara lihat di kota itu, lalu berakhir pada sebuah lingkaran tanpa nama. Ia mengikuti garis tersebut dengan ujung jari, berhati-hati agar tidak merusak kertas yang rapuh.</p>
-                <p>“Buku itu sudah lama menunggu pembacanya,” kata penjaga dari ujung lorong. Suaranya lembut, tidak mengejutkan, tetapi membuat Nara mengangkat kepala. Ketika ia kembali melihat rak, lelaki itu sudah pergi, meninggalkan sebuah kunci kecil di atas meja.</p>
-                <p>Nara menyimpan kunci itu di saku dan menutup buku dengan hati-hati. Hujan berhenti. Di balik kaca, jalanan memantulkan cahaya lampu, sementara di antara gedung-gedung yang dikenalnya muncul sebuah jembatan sempit yang tadi hanya ada di peta.</p>
-                <p>Ia mengembalikan atlas ke meja, lalu melangkah ke pintu. Untuk pertama kalinya malam itu, ia tidak merasa harus segera sampai ke mana pun. Buku tanpa judul itu tetap terbuka di benaknya, menyisakan sebuah pertanyaan yang akan ia bawa menyusuri jalan basah: tempat apakah yang menunggu di ujung sungai?</p>
-            </div>
-            <section class="chapter-ending" aria-label="Akhir bab">
-                <p>Akhir bab</p>
-                <button class="text-button" id="endingNext" type="button">Lanjut ke bab berikutnya</button>
-            </section>
+        <article class="reading-article" id="readingArticle" hidden>
+            <div class="chapter-copy"><p>Isi bab belum tersedia.</p></div>
         </article>
 
         <section class="unavailable-state" id="unavailableState" aria-labelledby="unavailableHeading" hidden>
             <i class="fas fa-book-open unavailable-icon" aria-hidden="true"></i>
             <h1 id="unavailableHeading">Bab ini belum tersedia</h1>
-            <p id="unavailableMessage">Isi bab untuk buku ini belum tersedia di prototipe. Kamu tetap bisa membaca bab contoh.</p>
+            <p id="unavailableMessage">Isi bab untuk buku ini belum tersedia.</p>
             <button class="text-button" id="returnToFirst" type="button">Kembali ke Bab 1</button>
-            <a class="text-button" id="sampleChapterLink" href="reader.html?id=contoh-buku">Baca contoh bab</a>
             <a class="text-button" id="unavailableBackLink" href="jelajah.html" hidden>Kembali ke detail buku</a>
         </section>
 
@@ -721,7 +703,7 @@
         </nav>
     </main>
 
-    <footer class="reader-footer">AryaBook · Teks contoh untuk prototipe pembaca</footer>
+    <footer class="reader-footer">AryaBook</footer>
 
     <dialog class="panel" id="settingsDialog" aria-labelledby="settingsHeading">
         <div class="panel-heading">
@@ -779,9 +761,6 @@
                     };
                     return catalog;
                 }, {});
-            const sampleChapters = [
-                { number: 1, title: 'Halaman yang Menyimpan Hujan', available: true }
-            ];
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
             const collectionKey = 'pustakaPurnamaKoleksi';
@@ -807,15 +786,7 @@
             }
 
             function resolveBookContext(bookId) {
-                if (!bookId || bookId === 'contoh-buku') {
-                    return {
-                        id: '',
-                        title: 'Contoh Buku',
-                        author: 'Penulis Contoh',
-                        isSampleBook: true,
-                        hasDetailPage: false
-                    };
-                }
+                if (!bookId) return null;
                 if (Object.prototype.hasOwnProperty.call(BOOK_CATALOG, bookId)) {
                     const catalogBook = BOOK_CATALOG[bookId];
                     return {
@@ -823,7 +794,6 @@
                         title: catalogBook.title,
                         author: catalogBook.author,
                         akses: catalogBook.akses,
-                        isSampleBook: false,
                         hasDetailPage: true
                     };
                 }
@@ -834,7 +804,6 @@
                         title: storedBook.title,
                         author: storedBook.author || 'Penulis belum tersedia',
                         akses: storedBook.akses === 'anggota' ? 'anggota' : 'gratis',
-                        isSampleBook: false,
                         hasDetailPage: false
                     };
                 }
@@ -863,7 +832,7 @@
                 document.getElementById('backLink').href = 'jelajah.html';
                 return;
             }
-            if (!currentBook.isSampleBook) {
+            if (currentBook) {
                 const isMemberBlocked = !window.PustakaPurnama.canAccessBook(currentBook);
                 const detailHref = isMemberBlocked
                     ? 'bisnis.html'
@@ -887,7 +856,6 @@
                     ? 'Buku "' + currentBook.title + '" hanya dapat dibaca oleh anggota AryaBook.'
                     : 'Isi bab untuk "' + currentBook.title + '" belum tersedia. Kamu dapat kembali ke detail buku.';
                 document.getElementById('returnToFirst').hidden = true;
-                document.getElementById('sampleChapterLink').hidden = true;
                 const unavailableBackLink = document.getElementById('unavailableBackLink');
                 unavailableBackLink.href = detailHref;
                 unavailableBackLink.textContent = isMemberBlocked
@@ -902,7 +870,7 @@
                     : 'AryaBook · Isi bab belum tersedia';
                 return;
             }
-            const chapters = sampleChapters;
+            const chapters = [];
             const defaultPreferences = { theme: 'light', font: 'serif', sizePx: 20 };
             const validThemes = ['light', 'sepia', 'dark'];
             const validFonts = ['serif', 'sans'];
@@ -1040,7 +1008,7 @@
             });
 
             const bookmarkToggle = document.getElementById('bookmarkToggle');
-            const bookmarkBookId = readingBookId || 'contoh-buku';
+            const bookmarkBookId = readingBookId;
 
             function readBookmarkMap() {
                 try {
@@ -1115,7 +1083,7 @@
                     number.className = 'chapter-choice-number';
                     number.textContent = 'Bab ' + chapter.number;
                     status.className = 'chapter-choice-status';
-                    status.textContent = chapter.available ? 'Teks contoh' : 'Belum tersedia';
+                    status.textContent = chapter.available ? 'Tersedia' : 'Belum tersedia';
                     button.append(title, number, status);
                     button.setAttribute('aria-current', chapter.number === currentChapter.number ? 'page' : 'false');
                     button.addEventListener('click', function () {
@@ -1243,20 +1211,8 @@
                     const bookIndex = books.findIndex(function(book) {
                         return (typeof book === 'string' ? book : book && book.id) === readingBookId;
                     });
-                    if (bookIndex === -1) {
-                        if (readingBookId !== 'contoh-buku' || Number(readingProgress.value) <= 0) return;
-                        books.push({
-                            id: 'contoh-buku',
-                            title: 'Contoh Buku',
-                            author: 'Penulis Contoh',
-                            genre: 'Contoh',
-                            collectionStatus: 'ingin',
-                            progress: 0
-                        });
-                    }
-
-                    const targetIndex = bookIndex === -1 ? books.length - 1 : bookIndex;
-                    const book = books[targetIndex];
+                    if (bookIndex === -1) return;
+                    const targetIndex = bookIndex;
                     const chapterProgress = Number(readingProgress.value);
                     const bookProgress = Math.round(
                         ((currentChapter.number - 1 + chapterProgress / 100) / chapters.length) * 100

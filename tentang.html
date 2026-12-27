@@ -399,103 +399,7 @@
     <div class="page-hero">
         <h1>Di Balik Setiap Halaman</h1>
         <div class="hero-divider"></div>
-        <div class="tagline">Ruang baca digital yang lahir dari kecintaan pada sastra, pengetahuan, dan keheningan yang berbicara.</div>
-    </div>
-
-    <!-- Cerita & Visi -->
-    <div class="story-section">
-        <div class="story-text">
-            <h2>Perpustakaan yang tak pernah tutup</h2>
-            <p>AryaBook hadir sebagai oase bagi para pembaca yang mendambakan ketenangan di tengah riuh digital. Kami percaya bahwa membaca adalah perjalanan personal—karenanya kami merancang ruang yang bersih, elegan, dan bebas gangguan.</p>
-            <p>Dimulai dari koleksi pribadi yang dibagikan, kini AryaBook merawat ribuan judul dari berbagai genre, dikurasi oleh tim yang juga pembaca setia. Tidak ada algoritma yang lebih baik dari rekomendasi seorang kawan.</p>
-            <div class="signature">— Redaksi Purnama</div>
-        </div>
-        <div class="story-visual">
-            <div class="visual-content">
-                <i class="fas fa-book-open"></i>
-                <p>est. 2020</p>
-                <p style="font-size: 1rem; font-family: Inter; margin-top: 0.5rem;">Berdasarkan cinta pada cerita</p>
-            </div>
-        </div>
-    </div>
-
-    <!-- Nilai-nilai -->
-    <div class="section-label">
-        <h2>Yang kami pegang</h2>
-    </div>
-    <div class="values-grid">
-        <div class="value-item">
-            <div class="value-icon"><i class="fas fa-feather"></i></div>
-            <h4>Kurasi Personal</h4>
-            <p>Setiap buku dipilih oleh manusia, bukan mesin. Kami membaca, merasakan, lalu merekomendasikan.</p>
-        </div>
-        <div class="value-item">
-            <div class="value-icon"><i class="fas fa-leaf"></i></div>
-            <h4>Elegan & Tenang</h4>
-            <p>Antarmuka yang mengutamakan kenyamanan mata dan jiwa, tanpa iklan mengganggu.</p>
-        </div>
-        <div class="value-item">
-            <div class="value-icon"><i class="fas fa-users"></i></div>
-            <h4>Komunitas Pembaca</h4>
-            <p>Klub baca bulanan dan ruang diskusi yang hangat. Karena buku lebih hidup saat dibagikan.</p>
-        </div>
-    </div>
-
-    <!-- Statistik ringan -->
-    <div class="stats-banner">
-        <div class="stat-block">
-            <div class="stat-number-lg">12.5k+</div>
-            <div class="stat-caption">Judul terkurasi</div>
-        </div>
-        <div class="stat-block">
-            <div class="stat-number-lg">48k</div>
-            <div class="stat-caption">Pembaca aktif</div>
-        </div>
-        <div class="stat-block">
-            <div class="stat-number-lg">120+</div>
-            <div class="stat-caption">Penulis kolaborasi</div>
-        </div>
-        <div class="stat-block">
-            <div class="stat-number-lg">9.7</div>
-            <div class="stat-caption">Rating kepuasan</div>
-        </div>
-    </div>
-
-    <!-- Tim Kurator -->
-    <div class="section-label">
-        <h2>Para penjaga pustaka</h2>
-    </div>
-    <div class="team-grid">
-        <div class="team-card">
-            <div class="team-avatar"><i class="fas fa-user-tie"></i></div>
-            <h3>Raka Purnama</h3>
-            <div class="team-role">Pendiri & Kurator Senior</div>
-            <div class="team-quote">"Buku yang baik adalah teman yang tidak pernah berkhianat."</div>
-        </div>
-        <div class="team-card">
-            <div class="team-avatar"><i class="fas fa-user-graduate"></i></div>
-            <h3>Anindya Kirana</h3>
-            <div class="team-role">Kepala Editorial</div>
-            <div class="team-quote">"Kami memilih kata, kamu memilih rasa."</div>
-        </div>
-        <div class="team-card">
-            <div class="team-avatar"><i class="fas fa-user-astronaut"></i></div>
-            <h3>Bayu Sagara</h3>
-            <div class="team-role">Manajer Komunitas</div>
-            <div class="team-quote">"Setiap anggota adalah keluarga pembaca."</div>
-        </div>
-    </div>
-
-    <!-- Kontak & Newsletter -->
-    <div class="contact-box">
-        <div class="contact-text">
-            <h3>Ikuti kabar dari Purnama</h3>
-            <p>Dapatkan rekomendasi mingguan, ulasan mendalam, dan undangan klub baca.</p>
-        </div>
-        <div class="newsletter-input">
-            <input type="email" placeholder="Alamat surel kamu" aria-label="Alamat surel kamu">
-            <button type="button" class="btn-primary">Berlangganan</button>
-        </div>
+        <div class="tagline">Informasi tentang AryaBook belum tersedia.</div>
     </div>
 
     <!-- Footer -->
@@ -524,9 +428,12 @@
             }, 2600);
         }
 
-        document.querySelector('.newsletter-input .btn-primary').addEventListener('click', function () {
-            tampilkanToast('Fitur ini belum tersedia di prototipe');
-        });
+        const newsletterButton = document.querySelector('.newsletter-input .btn-primary');
+        if (newsletterButton) {
+            newsletterButton.addEventListener('click', function () {
+                tampilkanToast('Fitur ini belum tersedia di prototipe');
+            });
+        }
     })();
 </script>
 

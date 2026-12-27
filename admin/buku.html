@@ -213,7 +213,6 @@
         const ADMIN_BOOKS_KEY = 'pp_admin_books';
         // Data sementara dimuat dari ../books-data.js; akan diganti query database saat pindah ke PHP.
         const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
-        const SAMPLE_CHAPTERS = ['Bab 1 · Permulaan', 'Bab 2 · Jejak Langkah', 'Bab 3 · Persimpangan', 'Bab 4 · Di Balik Kabut', 'Bab 5 · Menuju Purnama'];
         const COVER_CLASSES = ['cover-1', 'cover-2', 'cover-3', 'cover-4', 'cover-5', 'cover-6', 'cover-7', 'cover-8', 'cover-9'];
         const ALLOWED_ICONS = ['fas fa-feather', 'fas fa-tree', 'fas fa-mountain', 'fas fa-crown', 'fas fa-cloud-sun', 'fas fa-compass', 'fas fa-water', 'fas fa-moon', 'fas fa-user', 'fas fa-brain', 'fas fa-flask'];
         let books = [];
@@ -222,7 +221,7 @@
         let deleteTrigger = null;
 
         function createSeedBooks() {
-            return BOOKS.map(book => ({ ...book, status: 'terbit', akses: 'gratis', bab: SAMPLE_CHAPTERS.map(judul => ({ judul: judul, isi: '' })), updatedAt: '' }));
+            return BOOKS.map(book => ({ ...book, status: 'terbit', akses: 'gratis', bab: [], updatedAt: '' }));
         }
 
         function readAdminSession() {

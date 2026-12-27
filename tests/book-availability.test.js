@@ -7,7 +7,11 @@ class ElementStub {
     constructor() {
         this.attributes = {};
         this.children = [];
+        this.dataset = {};
         this.disabled = false;
+        this.classList = {
+            toggle: function() {}
+        };
     }
 
     setAttribute(name, value) {
@@ -38,17 +42,17 @@ const appScript = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 vm.runInNewContext(appScript, browser);
 
 const pustaka = browser.window.PustakaPurnama;
-assert.equal(pustaka.hasReadableChapters('contoh-buku'), true);
 assert.equal(pustaka.hasReadableChapters('laut-bercerita'), false);
+assert.equal(pustaka.hasReadableChapters('buku-tanpa-bab'), false);
 
 const unavailableButton = new ElementStub();
 assert.equal(pustaka.syncReadButton(unavailableButton, 'laut-bercerita', 'Mulai Baca'), false);
 assert.equal(unavailableButton.disabled, true);
 assert.equal(unavailableButton.children[1].textContent, ' Isi bab belum tersedia');
 
-const sampleButton = new ElementStub();
-assert.equal(pustaka.syncReadButton(sampleButton, 'contoh-buku', 'Lanjut Baca'), true);
-assert.equal(sampleButton.disabled, false);
-assert.equal(sampleButton.children[1].textContent, ' Lanjut Baca');
+const emptyBookButton = new ElementStub();
+assert.equal(pustaka.syncReadButton(emptyBookButton, 'buku-tanpa-bab', 'Mulai Baca'), false);
+assert.equal(emptyBookButton.disabled, true);
+assert.equal(emptyBookButton.children[1].textContent, ' Isi bab belum tersedia');
 
 console.log('Uji ketersediaan isi bab lulus.');

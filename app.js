@@ -58,7 +58,7 @@
     }
 
     function hasReadableChapters(bookId) {
-        return bookId === 'contoh-buku';
+        return false;
     }
 
     function syncReadButton(button, bookId, actionLabel, book) {
