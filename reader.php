@@ -1,6 +1,53 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$currentUser = current_user();
+$requestedSlug = trim((string) ($_GET['id'] ?? ''));
+$serverBook = null;
+$serverChapters = [];
+$serverCanAccess = true;
+$serverProgress = null;
+$serverPreferences = null;
+
+try {
+    if ($requestedSlug !== '') {
+        $found = find_published_book_by_slug($requestedSlug);
+        if ($found !== null) {
+            $serverCanAccess = user_can_read_book($found, $currentUser);
+            $serverBook = [
+                'id' => (string) $found['slug'],
+                'dbId' => (int) $found['id'],
+                'title' => (string) $found['title'],
+                'author' => (string) $found['author'],
+                'akses' => (string) $found['akses'],
+                'canAccess' => $serverCanAccess,
+                'hasDetailPage' => true,
+            ];
+
+            if ($serverCanAccess) {
+                $rawChapters = fetch_chapters_for_book((int) $found['id']);
+                foreach ($rawChapters as $index => $ch) {
+                    $paragraphs = preg_split('/\R{2,}/', trim((string) $ch['content'])) ?: [];
+                    $serverChapters[] = [
+                        'id' => (int) $ch['id'],
+                        'number' => $index + 1,
+                        'title' => (string) $ch['title'],
+                        'kicker' => 'Bab ' . ($index + 1),
+                        'paragraphs' => array_values(array_filter(array_map('trim', $paragraphs), static fn($p) => $p !== '')),
+                    ];
+                }
+
+                if ($currentUser !== null) {
+                    $serverProgress = fetch_reading_progress((int) $currentUser['id'], (int) $found['id']);
+                    $serverPreferences = fetch_reader_preferences((int) $currentUser['id']);
+                }
+            }
+        }
+    }
+} catch (Throwable $error) {
+    // Biarkan fallback state ditampilkan bila database belum dikonfigurasi.
+}
 ?>
 <!DOCTYPE html>
 <html lang="id" data-theme="light">
@@ -740,20 +787,20 @@ require_once __DIR__ . '/app/bootstrap.php';
         <ol class="chapter-list" id="chapterList"></ol>
     </dialog>
 
-    <script src="books-data.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
-            const BOOK_CATALOG = (Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [])
-                .reduce(function (catalog, book) {
-                    catalog[book.id] = {
-                        title: book.title,
-                        author: book.author,
-                        akses: book.akses === 'anggota' ? 'anggota' : 'gratis'
-                    };
-                    return catalog;
-                }, {});
+            const SERVER_BOOK = <?= json_encode($serverBook, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const SERVER_CHAPTERS = <?= json_encode($serverChapters, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const SERVER_PROGRESS = <?= json_encode($serverProgress, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const SERVER_PREFERENCES = <?= json_encode($serverPreferences, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+            const SERVER_CSRF_TOKEN = <?= json_encode(csrf_token()) ?>;
+            const IS_SERVER_LOGGED_IN = <?= $currentUser !== null ? 'true' : 'false' ?>;
+
+            const BOOK_CATALOG = SERVER_BOOK
+                ? { [SERVER_BOOK.id]: SERVER_BOOK }
+                : {};
             const preferenceKey = 'pustakaPurnamaReaderPreferences';
             const bookmarkKey = 'pustakaPurnamaReaderBookmark';
             const collectionKey = 'pustakaPurnamaKoleksi';
@@ -825,8 +872,10 @@ require_once __DIR__ . '/app/bootstrap.php';
                 document.getElementById('backLink').href = 'jelajah.php';
                 return;
             }
-            if (currentBook) {
-                const isMemberBlocked = !window.PustakaPurnama.canAccessBook(currentBook);
+            if (currentBook && (!SERVER_BOOK || !SERVER_BOOK.canAccess || SERVER_CHAPTERS.length === 0)) {
+                const isMemberBlocked = SERVER_BOOK
+                    ? !SERVER_BOOK.canAccess
+                    : !window.PustakaPurnama.canAccessBook(currentBook);
                 const detailHref = isMemberBlocked
                     ? 'bisnis.php'
                     : (currentBook.hasDetailPage
@@ -863,7 +912,7 @@ require_once __DIR__ . '/app/bootstrap.php';
                     : 'AryaBook · Isi bab belum tersedia';
                 return;
             }
-            const chapters = [];
+            const chapters = SERVER_CHAPTERS.slice();
             const defaultPreferences = { theme: 'light', font: 'serif', sizePx: 20 };
             const validThemes = ['light', 'sepia', 'dark'];
             const validFonts = ['serif', 'sans'];

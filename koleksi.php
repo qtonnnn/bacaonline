@@ -1,6 +1,41 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$currentUser = current_user();
+$serverCollections = [];
+$dbError = '';
+
+if ($currentUser !== null) {
+    try {
+        $rows = fetch_user_collections((int) $currentUser['id']);
+        foreach ($rows as $row) {
+            $serverCollections[] = [
+                'id' => (string) ($row['slug'] ?? ''),
+                'dbId' => (int) ($row['book_id'] ?? 0),
+                'title' => (string) ($row['title'] ?? ''),
+                'author' => (string) ($row['author'] ?? ''),
+                'year' => $row['year'] !== null ? (string) $row['year'] : '',
+                'rating' => number_format((float) ($row['rating'] ?? 0), 1, '.', ''),
+                'genre' => (string) ($row['genre_name'] ?? ''),
+                'pages' => $row['pages'] !== null ? (string) $row['pages'] : '',
+                'synopsis' => (string) ($row['synopsis'] ?? ''),
+                'quote' => (string) ($row['quote'] ?? ''),
+                'quoteType' => (string) ($row['quote_type'] ?? ''),
+                'coverMode' => (string) ($row['cover_mode'] ?? 'tema'),
+                'coverClass' => in_array((string) ($row['cover_class'] ?? ''), BOOK_COVER_CLASSES, true) ? (string) $row['cover_class'] : 'cover-1',
+                'icon' => in_array((string) ($row['cover_icon'] ?? ''), BOOK_COVER_ICONS, true) ? (string) $row['cover_icon'] : 'fas fa-feather',
+                'coverImagePath' => (string) ($row['cover_image_path'] ?? ''),
+                'akses' => (string) ($row['akses'] ?? 'gratis'),
+                'collectionStatus' => in_array((string) ($row['collection_status'] ?? ''), VALID_COLLECTION_STATUSES, true) ? (string) $row['collection_status'] : 'ingin',
+                'progress' => max(0, min(100, (int) ($row['progress'] ?? 0))),
+                'hasChapters' => ((int) ($row['chapter_count'] ?? 0)) > 0,
+            ];
+        }
+    } catch (Throwable $error) {
+        $dbError = 'Koleksi belum dapat dimuat dari database. Pastikan konfigurasi database sudah diisi.';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -590,7 +625,8 @@ require_once __DIR__ . '/app/bootstrap.php';
 )); ?>
 
     <!-- Keadaan 1: belum masuk — panel ajakan menggantikan seluruh isi koleksi -->
-    <section id="panelMasuk" class="panel-kosong" hidden aria-labelledby="judulPanelMasuk">
+    <?php if ($currentUser === null): ?>
+    <section id="panelMasuk" class="panel-kosong" aria-labelledby="judulPanelMasuk">
         <i class="fas fa-user-lock" aria-hidden="true"></i>
         <h1 id="judulPanelMasuk">Masuk untuk melihat koleksimu</h1>
         <p>Buku yang sedang kamu baca, yang sudah selesai, dan yang ingin dibaca tersimpan di satu tempat.</p>
@@ -599,7 +635,7 @@ require_once __DIR__ . '/app/bootstrap.php';
             <a class="btn-ajakan-samping" href="daftar.php">Daftar</a>
         </div>
     </section>
-
+    <?php else: ?>
     <div id="koleksiIsi">
 
     <!-- Profil pembaca & ringkasan koleksi -->
@@ -639,12 +675,17 @@ require_once __DIR__ . '/app/bootstrap.php';
         <p id="kosongPesan">Belum ada buku yang ingin dibaca</p>
         <a class="btn-ajakan-utama" href="jelajah.php">Jelajahi buku</a>
     </div>
-    <p id="koleksiError" class="koleksi-error" role="alert" hidden>Koleksi tidak dapat dibaca dari penyimpanan browser.</p>
+    <?php if ($dbError !== ''): ?>
+        <p id="koleksiError" class="koleksi-error" role="alert"><?= e($dbError) ?></p>
+    <?php else: ?>
+        <p id="koleksiError" class="koleksi-error" role="alert" hidden></p>
+    <?php endif; ?>
     <p id="koleksiStatusFeedback" class="koleksi-status-feedback" role="status" aria-live="polite" hidden></p>
 
     <div id="gridKoleksi" class="collection-grid" hidden></div>
 
     </div><!-- penutup #koleksiIsi -->
+    <?php endif; ?>
 
     <?php render_partial('footer', array (
   'footerText' => '© 2025 AryaBook · Koleksi personalmu',
@@ -680,14 +721,31 @@ require_once __DIR__ . '/app/bootstrap.php';
         let savedBooks = [];
         let storageError = false;
 
+        const IS_SERVER_LOGGED_IN = <?= $currentUser !== null ? 'true' : 'false' ?>;
+        const SERVER_CSRF_TOKEN = <?= json_encode(csrf_token()) ?>;
+        const SERVER_COLLECTIONS = <?= json_encode($serverCollections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+        if (!IS_SERVER_LOGGED_IN || !collectionContent) return;
+
         function hasSession() {
-            try {
-                const raw = localStorage.getItem('pp_session');
-                const session = raw ? JSON.parse(raw) : null;
-                return Boolean(session && typeof session.name === 'string' && session.name.trim());
-            } catch (error) {
-                return false;
-            }
+            return IS_SERVER_LOGGED_IN;
+        }
+
+        function readCollection() {
+            return { books: SERVER_COLLECTIONS.slice(), error: false };
+        }
+
+        function syncServerCollection(action, book, status) {
+            if (!book || !book.dbId) return;
+            const body = new URLSearchParams();
+            body.set('_csrf', SERVER_CSRF_TOKEN);
+            body.set('action', action);
+            body.set('book_id', String(book.dbId));
+            if (status) body.set('status', status);
+            fetch('api/koleksi.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            }).catch(function () {});
         }
 
         function normalizeBook(item) {
@@ -1004,11 +1062,10 @@ require_once __DIR__ . '/app/bootstrap.php';
             return;
         }
 
-        panelMasuk.hidden = true;
+        if (panelMasuk) panelMasuk.hidden = true;
         collectionContent.hidden = false;
-        const result = readCollection();
-        savedBooks = result.books;
-        storageError = result.error;
+        savedBooks = SERVER_COLLECTIONS.map(normalizeBook).filter(Boolean);
+        storageError = false;
         if (forceEmpty) {
             savedBooks = [];
         }

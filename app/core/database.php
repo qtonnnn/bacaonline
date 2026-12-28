@@ -14,8 +14,8 @@ function db(): PDO
 
     $host = (string) config('db.host', '127.0.0.1');
     $port = (string) config('db.port', '3306');
-    $name = (string) config('db.name', '');
-    $user = (string) config('db.user', '');
+    $name = (string) config('db.name', 'aryabook');
+    $user = (string) config('db.user', 'root');
     $pass = (string) config('db.pass', '');
     $charset = (string) config('db.charset', 'utf8mb4');
 
