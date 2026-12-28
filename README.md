@@ -2,57 +2,52 @@
 
 Situs baca buku online berbahasa Indonesia dengan tampilan bernuansa kertas dan tipografi serif.
 
-## Status branch `dinamis`
+## Stack
 
-Branch ini digunakan untuk mengubah **AryaBook** dari prototipe front-end statis (di branch `main`) menjadi **situs web dinamis** dengan **PHP native** dan **MySQL**, sesuai arahan pada [AGENTS.md](./AGENTS.md). Target deploy adalah **InfinityFree**.
-
-Saat ini kode masih berawal dari prototipe statis (HTML, CSS, dan JavaScript vanilla dengan simulasi `localStorage`) dan akan dimigrasikan secara bertahap tanpa menambah framework, bundler, atau package manager.
-
-## Stack target
-
-- **Backend:** PHP native (`include`/`require`, sesi PHP, `password_hash()`, token CSRF, *prepared statement*)
-- **Database:** MySQL
-- **Frontend:** HTML5, CSS, dan JavaScript vanilla
+- **Backend:** PHP native (`include`/`require`, sesi PHP, `password_hash()`/`password_verify()`, token CSRF, *prepared statement* PDO)
+- **Database:** MySQL / MariaDB (`InnoDB`, `utf8mb4`)
+- **Frontend:** HTML5, CSS, dan JavaScript vanilla (tanpa framework, bundler, atau package manager)
 - **Hosting target:** InfinityFree
 
-## Tahap migrasi
+## Status fitur
 
-Sesuai bagian *Arah pengembangan* di [AGENTS.md](./AGENTS.md):
+- **Autentikasi & otorisasi:** `masuk.php`, `daftar.php`, `keluar.php`, `admin/masuk.php`, `admin/keluar.php`, serta guard `require_admin()` di seluruh halaman `admin/`.
+- **Panel admin & upload sampul:** `admin/index.php` (ringkasan), `admin/buku.php` (pencarian/filter/hapus), `admin/buku-form.php` (tambah/ubah buku, genre, bab, tema/gambar sampul). Berkas sampul disimpan di `uploads/covers/` dengan validasi MIME & ukuran ≤ 2 MB.
+- **Katalog publik:** `index.php`, `jelajah.php`, dan `buku.php` membaca buku berstatus `terbit` langsung dari MySQL.
+- **Reader, koleksi & progres:** `reader.php` memuat isi bab asli dari tabel `chapters` dengan pengecekan akses `anggota` di server; `koleksi.php`, `api/koleksi.php`, dan `api/reader-state.php` menyimpan koleksi, status baca, posisi scroll, tema, huruf, ukuran huruf, dan bookmark ke MySQL.
+- **Keanggotaan:** `bisnis.php` menyediakan 2 paket (*Gratis* dan *Anggota Bulanan*). Pembayaran daring belum terintegrasi; tombol aktivasi saat ini bersifat simulasi/uji coba.
+- **Ditunda:** verifikasi email dan reset kata sandi (*"Lupa kata sandi?"* masih placeholder).
 
-1. **Gabungkan duplikasi** — pindahkan header, nav, footer, CSS, dan JS bersama ke berkas terpisah lalu muat dengan `include`/`require` PHP; ubah halaman `.html` menjadi `.php`.
-2. **Data ke server** — pindahkan array `BOOKS`, atribut `data-*`, dan salinan buku admin (`pp_admin_books`) ke database MySQL; render di server (`buku.php?id=...`) menggunakan `htmlspecialchars()` dan *prepared statement*.
-3. **Akun sungguhan** — ganti seluruh simulasi `localStorage` (`pp_session`, `pp_admin`) dengan sesi PHP dan tabel pengguna (`password_hash()`/`password_verify()`), pemeriksaan peran admin di server, token CSRF pada setiap formulir, serta validasi ulang berkas unggahan sampul.
-4. **Koleksi & preferensi** — pindahkan `pustakaPurnamaKoleksi`, `pustakaPurnamaReaderProgress`, `pustakaPurnamaReaderPreferences`, dan `pustakaPurnamaReaderBookmark` ke tabel per pengguna.
+## Menjalankan secara lokal (LAMPP)
 
-## Menjalankan secara lokal
-
-Selama halaman masih berupa prototipe statis, jalankan dari folder proyek:
-
-```sh
-python3 -m http.server 8000
-```
-
-Atau gunakan server bawaan PHP saat berkas `.php` mulai tersedia:
-
-```sh
-php -S localhost:8000
-```
-
-Lalu buka `http://localhost:8000`.
+1. Nyalakan Apache dan MySQL di LAMPP.
+2. Buat database `aryabook`, lalu impor:
+   - `database/schema.sql` (7 tabel inti)
+   - `database/seed.sql` (8 genre awal + akun admin default `admin@aryabook.local` / `admin123`)
+   - *(Opsional, lokal saja)* `database/seed-sample-books.sql` (3 buku fiktif bertanda `[Contoh]` + 5 bab)
+3. Pastikan konfigurasi database lokal ada di `app/config/local.php` (berkas ini di-ignore oleh Git) atau lewat variabel lingkungan `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`.
+4. Buka di browser:
+   - Situs publik: `http://localhost/bacaonline/`
+   - Panel admin: `http://localhost/bacaonline/admin/masuk.php`
+5. Segera ganti kata sandi admin default setelah login pertama.
 
 ## Struktur ringkas
 
-- Halaman publik dan `404.html` berada di root.
-- `style.css` dan `app.js` dipakai bersama oleh halaman publik.
-- `reader.html` memuat `app.js` dengan gaya inline; `admin/` berisi halaman admin dengan CSS dan JavaScript inline.
-- `tests/` berisi uji regresi berbasis Node.js (`reader-progress.test.js` dan `reader-preferences.test.js`).
+- Halaman publik (`.php`) dan `404.php` berada di root.
+- `app/`: `bootstrap.php`, `config/` (`app.php`, `local.php` opsional), `core/` (`auth.php`, `books.php`, `database.php`, `helpers.php`, `reader.php`, `security.php`, `upload.php`, `view.php`, `schema.log`), dan `partials/`.
+- `api/`: endpoint JSON `POST` + CSRF (`koleksi.php`, `reader-state.php`).
+- `admin/`: panel pengelolaan buku yang dilindungi `require_admin()`.
+- `database/`: `schema.sql`, `seed.sql`, dan `seed-sample-books.sql`.
+- `uploads/covers/`: lokasi unggahan sampul buku (eksekusi PHP dimatikan lewat `.htaccess`).
+- `tests/`: uji regresi berbasis Node.js (`book-availability.test.js`, `reader-progress.test.js`, `reader-preferences.test.js`).
 
 ## Catatan deploy InfinityFree
 
-- Ganti domain placeholder pada `sitemap.xml` dan `robots.txt`.
-- Atur `ErrorDocument 404 /404.html` melalui `.htaccess`.
-- Jangan unggah `AGENTS.md`, `README.md`, atau folder `tests/` ke hosting publik.
+- Ganti domain placeholder `https://aryabook.example` pada `sitemap.xml` dan `robots.txt`.
+- `.htaccess` sudah mengatur `ErrorDocument 404 /404.php` dan memblokir akses HTTP langsung ke `app/`, `database/`, serta `tests/`.
+- Isi kredensial database produksi lewat variabel lingkungan atau `app/config/local.php` di server.
+- Jangan mengunggah `AGENTS.md`, `README.md`, `database/seed-sample-books.sql`, atau folder `tests/` ke hosting publik.
 
 ## Panduan kerja
 
-Baca [AGENTS.md](./AGENTS.md) sebelum mengubah proyek. Dokumen tersebut memuat struktur lengkap, konvensi desain, aturan keamanan, dan rincian migrasi ke PHP native.
+Baca [AGENTS.md](./AGENTS.md) untuk konvensi desain, aturan keamanan, dan panduan pengembangan proyek.
