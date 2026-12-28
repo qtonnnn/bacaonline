@@ -1,0 +1,25 @@
+# Log Perubahan Schema Database — AryaBook
+#
+# File ini mencatat setiap perubahan pada schema database MySQL (tabel, kolom,
+# indeks, relasi/foreign key, serta migrasi data terkait).
+#
+# Format entri (tambahkan entri terbaru di bagian paling bawah):
+# [YYYY-MM-DD] [vX.Y.Z] [TAMBAH|UBAH|HAPUS|INFO] nama_tabel/objek
+#   Perubahan : ringkasan perubahan schema
+#   Alasan    : mengapa perubahan diperlukan
+#   Dampak    : dampak pada data atau aplikasi (migrasi/kompatibilitas)
+#   Berkas    : berkas SQL/PHP terkait (jika ada)
+#
+# Contoh:
+# [2026-12-29] [v0.1.0] [TAMBAH] users
+#   Perubahan : membuat tabel users (id, name, email UNIQUE, password_hash, role, created_at)
+#   Alasan    : mengganti simulasi sesi localStorage (pp_session, pp_admin)
+#   Dampak    : migrasi awal, belum ada data lama di server
+#   Berkas    : app/core/database.php, database/migrations/001_create_users.sql
+# ------------------------------------------------------------------------------
+
+[2026-12-28] [v0.0.0] [INFO] inisialisasi-log
+  Perubahan : belum ada schema database (tabel, kolom, atau berkas SQL) yang dibuat.
+  Alasan    : inisialisasi log perubahan schema sebelum migrasi database MySQL dimulai.
+  Dampak    : aplikasi masih berjalan tanpa koneksi database aktif (lazy PDO connection).
+  Berkas    : app/core/database.php, app/config/app.php
