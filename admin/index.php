@@ -2,6 +2,21 @@
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 $adminUser = require_admin('masuk.php');
+
+$stats = [
+    'total' => 0,
+    'published' => 0,
+    'draft' => 0,
+    'member' => 0,
+    'recent' => [],
+];
+$dbError = '';
+
+try {
+    $stats = fetch_admin_dashboard_stats(5);
+} catch (Throwable $error) {
+    $dbError = 'Data katalog belum dapat dimuat. Pastikan konfigurasi database (DB_NAME, DB_USER, DB_PASS) sudah diisi dan schema.sql sudah dijalankan.';
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -426,14 +441,7 @@ $adminUser = require_admin('masuk.php');
 </head>
 <body>
     <?php render_partial('admin/banner'); ?>
-    <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
-        <h1 id="accessHeading">Akses khusus admin</h1>
-        <p id="accessMessage">Masuk dengan sesi demo untuk membuka dasbor.</p>
-        <a class="primary-link" href="masuk.php">Masuk admin</a>
-        <a class="site-link" href="../index.php">Lihat situs</a>
-    </section>
-
-    <div class="admin-layout" id="adminLayout" hidden>
+    <div class="admin-layout" id="adminLayout">
         <?php render_partial('admin/sidebar', ['activeNav' => 'index']); ?>
         <main class="admin-main">
             <header class="topbar">
@@ -441,7 +449,7 @@ $adminUser = require_admin('masuk.php');
                     <i class="fas fa-bars" aria-hidden="true"></i>
                 </button>
                 <h1>Dasbor</h1>
-                <span class="topbar-user" id="adminName"></span>
+                <span class="topbar-user" id="adminName"><?= e((string) $adminUser['name']) ?></span>
             </header>
             <div class="content-wrap">
                 <section class="page-intro">
@@ -451,135 +459,58 @@ $adminUser = require_admin('masuk.php');
                     </div>
                     <a class="primary-link" href="buku-form.php"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
                 </section>
-                <p class="data-note">Data ini adalah salinan prototipe di browser. Perubahan di panel admin tidak memengaruhi situs publik.</p>
-                <p class="storage-error" id="storageError" role="alert" hidden></p>
-                <p class="loading-state" id="dashboardLoading" role="status">Memuat ringkasan katalog...</p>
-                <section id="dashboardContent" aria-label="Ringkasan buku" hidden>
+                <?php if ($dbError !== ''): ?>
+                    <p class="storage-error" id="storageError" role="alert"><?= e($dbError) ?></p>
+                <?php endif; ?>
+                <section id="dashboardContent" aria-label="Ringkasan buku">
                     <div class="summary-grid">
-                        <article class="summary-card"><span>Total buku</span><strong id="totalBooks">0</strong></article>
-                        <article class="summary-card"><span>Buku terbit</span><strong id="publishedBooks">0</strong></article>
-                        <article class="summary-card"><span>Buku draf</span><strong id="draftBooks">0</strong></article>
-                        <article class="summary-card"><span>Akses anggota</span><strong id="memberBooks">0</strong></article>
+                        <article class="summary-card"><span>Total buku</span><strong id="totalBooks"><?= $stats['total'] ?></strong></article>
+                        <article class="summary-card"><span>Buku terbit</span><strong id="publishedBooks"><?= $stats['published'] ?></strong></article>
+                        <article class="summary-card"><span>Buku draf</span><strong id="draftBooks"><?= $stats['draft'] ?></strong></article>
+                        <article class="summary-card"><span>Akses anggota</span><strong id="memberBooks"><?= $stats['member'] ?></strong></article>
                     </div>
                     <div class="section-heading">
                         <h2>Terakhir diubah</h2>
                         <a href="buku.php">Lihat semua buku</a>
                     </div>
-                    <ul class="recent-list" id="recentBooks"></ul>
-                    <p class="empty-note" id="recentEmpty" hidden>Belum ada buku di katalog. Tambahkan buku pertama untuk memulai.</p>
+                    <?php if ($stats['recent'] !== []): ?>
+                        <ul class="recent-list" id="recentBooks">
+                            <?php foreach ($stats['recent'] as $book): ?>
+                                <li class="recent-item">
+                                    <a href="buku-form.php?id=<?= (int) $book['id'] ?>"><?= e((string) $book['title']) ?></a>
+                                    <span><?= e((string) $book['author']) ?> · <?= ($book['status'] ?? '') === 'terbit' ? 'Terbit' : 'Draf' ?> · <?= e(date('d M Y', strtotime((string) $book['updated_at']))) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php else: ?>
+                        <p class="empty-note" id="recentEmpty">Belum ada buku di katalog. Tambahkan buku pertama untuk memulai.</p>
+                    <?php endif; ?>
                 </section>
             </div>
         </main>
         <?php render_partial('admin/footer'); ?>
     </div>
-    <script src="../books-data.js"></script>
     <script>
-        const ADMIN_SESSION_KEY = 'pp_admin';
-        const ADMIN_BOOKS_KEY = 'pp_admin_books';
-        // Data sementara dimuat dari ../books-data.js; akan diganti query database saat pindah ke PHP.
-        const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
-        function createSeedBooks() {
-            return BOOKS.map(function (book) {
-                return {
-                    ...book,
-                    status: 'terbit',
-                    akses: 'gratis',
-                    bab: [],
-                    updatedAt: ''
-                };
-            });
-        }
-
-        function readAdminSession() {
-            return {
-                session: <?= json_encode(['name' => (string) $adminUser['name'], 'role' => 'admin'], JSON_UNESCAPED_UNICODE) ?>,
-                unavailable: false
-            };
-        }
-
-        function readBooks() {
-            try {
-                const raw = localStorage.getItem(ADMIN_BOOKS_KEY);
-                if (raw === null) {
-                    const seed = createSeedBooks();
-                    localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(seed));
-                    return seed;
-                }
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) throw new Error('Data katalog tidak berbentuk daftar.');
-                return parsed;
-            } catch (error) {
-                return null;
-            }
-        }
-
-        function closeSidebar() {
-            document.getElementById('adminSidebar').classList.remove('is-open');
-            document.getElementById('sidebarScrim').hidden = true;
-            document.getElementById('openMenu').setAttribute('aria-expanded', 'false');
-            document.getElementById('openMenu').focus();
-        }
-
-        const authState = readAdminSession();
-        const accessPanel = document.getElementById('accessPanel');
-        const accessMessage = document.getElementById('accessMessage');
-        const adminLayout = document.getElementById('adminLayout');
-
-        if (authState.session) {
-            accessPanel.hidden = true;
-            adminLayout.hidden = false;
-            document.getElementById('adminName').textContent = authState.session.name;
-
-            const books = readBooks();
-            if (books) {
-                document.getElementById('dashboardLoading').hidden = true;
-                document.getElementById('dashboardContent').hidden = false;
-                document.getElementById('totalBooks').textContent = String(books.length);
-                document.getElementById('publishedBooks').textContent = String(books.filter(book => book.status === 'terbit').length);
-                document.getElementById('draftBooks').textContent = String(books.filter(book => book.status === 'draf').length);
-                document.getElementById('memberBooks').textContent = String(books.filter(book => book.akses === 'anggota').length);
-
-                const recentBooks = document.getElementById('recentBooks');
-                const recent = books.slice().sort(function (a, b) {
-                    return (Date.parse(b.updatedAt || '') || 0) - (Date.parse(a.updatedAt || '') || 0);
-                }).slice(0, 5);
-
-                if (recent.length === 0) {
-                    document.getElementById('recentEmpty').hidden = false;
-                } else {
-                    recent.forEach(function (book) {
-                        const item = document.createElement('li');
-                        const link = document.createElement('a');
-                        const changed = document.createElement('span');
-                        const date = book.updatedAt ? new Date(book.updatedAt) : null;
-                        item.className = 'recent-item';
-                        link.href = 'buku-form.php?id=' + encodeURIComponent(book.id);
-                        link.textContent = book.title || 'Judul belum diisi';
-                        changed.textContent = date && !Number.isNaN(date.getTime())
-                            ? 'Diubah ' + new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(date)
-                            : 'Belum diubah dalam demo';
-                        item.append(link, changed);
-                        recentBooks.append(item);
-                    });
-                }
-            } else {
-                document.getElementById('dashboardContent').hidden = true;
-                document.getElementById('dashboardLoading').hidden = true;
-                const error = document.getElementById('storageError');
-                error.textContent = 'Data buku tidak dapat dibaca dari penyimpanan browser. Muat ulang atau periksa penyimpanan situs.';
-                error.hidden = false;
-            }
-
+        (function () {
             const menuButton = document.getElementById('openMenu');
             const sidebar = document.getElementById('adminSidebar');
             const scrim = document.getElementById('sidebarScrim');
+            const closeBtn = document.getElementById('closeMenu');
+
+            function closeSidebar() {
+                sidebar.classList.remove('is-open');
+                scrim.hidden = true;
+                menuButton.setAttribute('aria-expanded', 'false');
+                menuButton.focus();
+            }
+
             menuButton.addEventListener('click', function () {
                 sidebar.classList.add('is-open');
                 scrim.hidden = false;
                 menuButton.setAttribute('aria-expanded', 'true');
-                document.getElementById('closeMenu').focus();
+                closeBtn.focus();
             });
-            document.getElementById('closeMenu').addEventListener('click', closeSidebar);
+            closeBtn.addEventListener('click', closeSidebar);
             scrim.addEventListener('click', closeSidebar);
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && sidebar.classList.contains('is-open')) closeSidebar();
@@ -589,12 +520,7 @@ $adminUser = require_admin('masuk.php');
                     if (window.matchMedia('(max-width: 720px)').matches) closeSidebar();
                 });
             });
-        } else {
-            if (authState.unavailable) {
-                accessMessage.textContent = 'Penyimpanan browser tidak tersedia. Sesi admin demo tidak dapat diperiksa.';
-            }
-            accessPanel.hidden = false;
-        }
+        })();
     </script>
 </body>
 </html>

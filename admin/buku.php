@@ -2,6 +2,26 @@
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 $adminUser = require_admin('masuk.php');
+
+$search = trim((string) ($_GET['q'] ?? ''));
+$genreFilter = trim((string) ($_GET['genre'] ?? ''));
+$statusFilter = trim((string) ($_GET['status'] ?? ''));
+
+$flashMessage = pull_flash('admin_flash');
+$flashError = pull_flash('admin_error');
+
+$genres = [];
+$books = [];
+$dbError = '';
+
+try {
+    $genres = fetch_all_genres();
+    $books = fetch_admin_books($search, $genreFilter, $statusFilter);
+} catch (Throwable $error) {
+    $dbError = 'Katalog buku belum dapat dimuat. Pastikan konfigurasi database (DB_NAME, DB_USER, DB_PASS) sudah diisi dan schema.sql sudah dijalankan.';
+}
+
+$hasActiveFilter = $search !== '' || $genreFilter !== '' || $statusFilter !== '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -117,66 +137,112 @@ $adminUser = require_admin('masuk.php');
 </head>
 <body>
     <?php render_partial('admin/banner'); ?>
-    <section class="access-panel" id="accessPanel" aria-labelledby="accessHeading">
-        <h1 id="accessHeading">Akses khusus admin</h1>
-        <p id="accessMessage">Masuk dengan sesi demo untuk membuka daftar buku.</p>
-        <a class="primary-link" href="masuk.php">Masuk admin</a>
-        <a href="../index.php">Lihat situs</a>
-    </section>
-    <div class="admin-layout" id="adminLayout" hidden>
+    <div class="admin-layout" id="adminLayout">
         <?php render_partial('admin/sidebar', ['activeNav' => 'buku']); ?>
         <main class="admin-main">
             <header class="topbar">
                 <button class="menu-toggle" id="openMenu" type="button" aria-label="Buka menu admin" aria-controls="adminSidebar" aria-expanded="false"><i class="fas fa-bars" aria-hidden="true"></i></button>
                 <h1>Buku</h1>
-                <span class="topbar-user" id="adminName"></span>
+                <span class="topbar-user" id="adminName"><?= e((string) $adminUser['name']) ?></span>
             </header>
             <div class="content-wrap">
                 <div class="page-heading">
                     <div><h2>Katalog buku</h2><p>Cari, saring, dan kelola buku sebagai admin.</p></div>
                     <a class="primary-link" href="buku-form.php"><i class="fas fa-plus" aria-hidden="true"></i> Tambah buku</a>
                 </div>
-                <p class="data-note">Data tersimpan di salinan browser ini saja. Perubahan tidak memengaruhi situs publik.</p>
-                <p class="storage-error" id="storageError" role="alert" hidden></p>
-                <p class="loading-state" id="bookListLoading" role="status">Memuat katalog buku...</p>
-                <section id="bookListContent" aria-label="Daftar buku" hidden>
-                    <div class="filters">
+                <?php if ($flashError !== null): ?>
+                    <p class="storage-error" role="alert"><?= e($flashError) ?></p>
+                <?php endif; ?>
+                <?php if ($dbError !== ''): ?>
+                    <p class="storage-error" id="storageError" role="alert"><?= e($dbError) ?></p>
+                <?php endif; ?>
+                <section id="bookListContent" aria-label="Daftar buku">
+                    <form class="filters" method="get" action="buku.php">
                         <div class="filter-field filter-search">
                             <label for="searchBooks">Cari judul atau penulis</label>
-                            <input id="searchBooks" type="search" autocomplete="off" placeholder="Ketik judul atau nama penulis">
+                            <input id="searchBooks" name="q" type="search" autocomplete="off" value="<?= e($search) ?>" placeholder="Ketik judul atau nama penulis">
                         </div>
                         <div class="filter-field">
                             <label for="genreFilter">Genre</label>
-                            <select id="genreFilter"><option value="">Semua genre</option></select>
+                            <select id="genreFilter" name="genre">
+                                <option value="">Semua genre</option>
+                                <?php foreach ($genres as $genre): ?>
+                                    <option value="<?= e((string) $genre['slug']) ?>"<?= $genreFilter === (string) $genre['slug'] ? ' selected' : '' ?>><?= e((string) $genre['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
                         </div>
                         <div class="filter-field">
                             <label for="statusFilter">Status</label>
-                            <select id="statusFilter">
+                            <select id="statusFilter" name="status">
                                 <option value="">Semua status</option>
-                                <option value="terbit">Terbit</option>
-                                <option value="draf">Draf</option>
+                                <option value="terbit"<?= $statusFilter === 'terbit' ? ' selected' : '' ?>>Terbit</option>
+                                <option value="draf"<?= $statusFilter === 'draf' ? ' selected' : '' ?>>Draf</option>
                             </select>
                         </div>
-                    </div>
-                    <p class="result-count" id="resultCount" aria-live="polite"></p>
-                    <div class="table-scroll" id="tableScroll" role="region" aria-label="Tabel buku, dapat digulir mendatar" tabindex="0">
-                        <table>
-                            <thead>
-                                <tr><th scope="col">Sampul</th><th scope="col">Judul dan penulis</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Akses</th><th scope="col">Tindakan</th></tr>
-                            </thead>
-                            <tbody id="bookRows"></tbody>
-                        </table>
-                    </div>
-                    <section class="empty-state" id="noBooksState" aria-labelledby="noBooksHeading" hidden>
-                        <h3 id="noBooksHeading">Belum ada buku</h3>
-                        <p>Tambahkan buku pertama untuk mulai mengisi katalog admin.</p>
-                        <a class="primary-link" href="buku-form.php">Tambah buku</a>
-                    </section>
-                    <section class="empty-state" id="noResultsState" aria-labelledby="noResultsHeading" hidden>
-                        <h3 id="noResultsHeading">Tidak ada hasil</h3>
-                        <p>Coba ubah kata pencarian atau filter yang dipilih.</p>
-                        <button class="reset-button" id="resetFilters" type="button">Reset filter</button>
-                    </section>
+                        <div class="filter-field" style="display:flex;align-items:flex-end;gap:8px;grid-column:1 / -1;">
+                            <button class="primary-link" type="submit">Terapkan filter</button>
+                            <?php if ($hasActiveFilter): ?>
+                                <a class="reset-button" href="buku.php" style="display:inline-flex;align-items:center;text-decoration:none;">Reset filter</a>
+                            <?php endif; ?>
+                        </div>
+                    </form>
+                    <p class="result-count" id="resultCount" aria-live="polite">Menampilkan <?= count($books) ?> buku.</p>
+                    <?php if ($books !== []): ?>
+                        <div class="table-scroll" id="tableScroll" role="region" aria-label="Tabel buku, dapat digulir mendatar" tabindex="0">
+                            <table>
+                                <thead>
+                                    <tr><th scope="col">Sampul</th><th scope="col">Judul dan penulis</th><th scope="col">Genre</th><th scope="col">Status</th><th scope="col">Akses</th><th scope="col">Tindakan</th></tr>
+                                </thead>
+                                <tbody id="bookRows">
+                                    <?php foreach ($books as $book):
+                                        $bookId = (int) $book['id'];
+                                        $bookTitle = (string) $book['title'];
+                                        $coverMode = (string) ($book['cover_mode'] ?? 'tema');
+                                        $coverPath = (string) ($book['cover_image_path'] ?? '');
+                                        $coverClass = in_array((string) ($book['cover_class'] ?? ''), BOOK_COVER_CLASSES, true) ? (string) $book['cover_class'] : 'cover-1';
+                                        $coverIcon = in_array((string) ($book['cover_icon'] ?? ''), BOOK_COVER_ICONS, true) ? (string) $book['cover_icon'] : 'fas fa-feather';
+                                        $isPublished = ($book['status'] ?? 'draf') === 'terbit';
+                                        $isMember = ($book['akses'] ?? 'gratis') === 'anggota';
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <?php if ($coverMode === 'gambar' && $coverPath !== ''): ?>
+                                                <img class="cover-thumb" src="../<?= e($coverPath) ?>" alt="Sampul <?= e($bookTitle) ?>" style="object-fit:cover;">
+                                            <?php else: ?>
+                                                <span class="cover-thumb <?= e($coverClass) ?>"><i class="<?= e($coverIcon) ?>" aria-hidden="true"></i></span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <span class="book-title"><?= e($bookTitle) ?></span>
+                                            <span class="book-author"><?= e((string) $book['author']) ?></span>
+                                        </td>
+                                        <td><?= e((string) ($book['genre_name'] ?? 'Belum diisi')) ?></td>
+                                        <td><span class="badge <?= $isPublished ? 'badge-terbit' : 'badge-draf' ?>"><?= $isPublished ? 'Terbit' : 'Draf' ?></span></td>
+                                        <td><span class="badge badge-akses"><?= $isMember ? 'Anggota' : 'Gratis' ?></span></td>
+                                        <td>
+                                            <div class="row-actions">
+                                                <a class="small-link" href="buku-form.php?id=<?= $bookId ?>">Ubah</a>
+                                                <button class="small-button danger js-delete-book" type="button" data-id="<?= $bookId ?>" data-title="<?= e($bookTitle) ?>">Hapus</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php elseif ($hasActiveFilter): ?>
+                        <section class="empty-state" id="noResultsState" aria-labelledby="noResultsHeading">
+                            <h3 id="noResultsHeading">Tidak ada hasil</h3>
+                            <p>Coba ubah kata pencarian atau filter yang dipilih.</p>
+                            <a class="reset-button" href="buku.php" style="display:inline-flex;align-items:center;text-decoration:none;">Reset filter</a>
+                        </section>
+                    <?php else: ?>
+                        <section class="empty-state" id="noBooksState" aria-labelledby="noBooksHeading">
+                            <h3 id="noBooksHeading">Belum ada buku</h3>
+                            <p>Tambahkan buku pertama untuk mulai mengisi katalog admin.</p>
+                            <a class="primary-link" href="buku-form.php">Tambah buku</a>
+                        </section>
+                    <?php endif; ?>
                 </section>
             </div>
         </main>
@@ -185,291 +251,66 @@ $adminUser = require_admin('masuk.php');
     <dialog id="deleteDialog" role="dialog" aria-modal="true" aria-labelledby="deleteHeading" aria-describedby="deleteMessage">
         <h2 id="deleteHeading">Hapus buku?</h2>
         <p id="deleteMessage"></p>
-        <div class="dialog-actions">
+        <form method="post" action="buku-hapus.php" class="dialog-actions">
+            <?= csrf_field() ?>
+            <input type="hidden" name="id" id="deleteBookId" value="">
             <button id="cancelDelete" type="button">Batal</button>
-            <button class="delete-confirm" id="confirmDelete" type="button">Hapus</button>
-        </div>
+            <button class="delete-confirm" id="confirmDelete" type="submit">Hapus</button>
+        </form>
     </dialog>
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-    <script src="../books-data.js"></script>
+    <?php if ($flashMessage !== null): ?>
+        <div class="toast" id="toast" role="status" aria-live="polite"><?= e($flashMessage) ?></div>
+    <?php endif; ?>
     <script>
-        const ADMIN_SESSION_KEY = 'pp_admin';
-        const ADMIN_BOOKS_KEY = 'pp_admin_books';
-        // Data sementara dimuat dari ../books-data.js; akan diganti query database saat pindah ke PHP.
-        const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
-        const COVER_CLASSES = ['cover-1', 'cover-2', 'cover-3', 'cover-4', 'cover-5', 'cover-6', 'cover-7', 'cover-8', 'cover-9'];
-        const ALLOWED_ICONS = ['fas fa-feather', 'fas fa-tree', 'fas fa-mountain', 'fas fa-crown', 'fas fa-cloud-sun', 'fas fa-compass', 'fas fa-water', 'fas fa-moon', 'fas fa-user', 'fas fa-brain', 'fas fa-flask'];
-        let books = [];
-        let toastTimer;
-        let deleteTargetId = '';
-        let deleteTrigger = null;
-
-        function createSeedBooks() {
-            return BOOKS.map(book => ({ ...book, status: 'terbit', akses: 'gratis', bab: [], updatedAt: '' }));
-        }
-
-        function readAdminSession() {
-            return {
-                session: <?= json_encode(['name' => (string) $adminUser['name'], 'role' => 'admin'], JSON_UNESCAPED_UNICODE) ?>,
-                unavailable: false
-            };
-        }
-
-        function readBooks() {
-            try {
-                const raw = localStorage.getItem(ADMIN_BOOKS_KEY);
-                if (raw === null) {
-                    const seed = createSeedBooks();
-                    localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(seed));
-                    return seed;
-                }
-                const saved = JSON.parse(raw);
-                if (!Array.isArray(saved)) throw new Error('Data katalog tidak berbentuk daftar.');
-                return saved;
-            } catch (error) {
-                return null;
-            }
-        }
-
-        function saveBooks(nextBooks) {
-            try {
-                localStorage.setItem(ADMIN_BOOKS_KEY, JSON.stringify(nextBooks));
-                return true;
-            } catch (error) {
-                showToast('Perubahan tidak dapat disimpan. Periksa penyimpanan browser.');
-                return false;
-            }
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.hidden = false;
-            window.clearTimeout(toastTimer);
-            toastTimer = window.setTimeout(() => { toast.hidden = true; }, 3200);
-        }
-
-        function showAdminFlash() {
-            try {
-                const message = sessionStorage.getItem('pp_admin_flash');
-                if (message === null) return;
-                sessionStorage.removeItem('pp_admin_flash');
-                if (message) showToast(message);
-            } catch (error) {
-                console.error('Pesan konfirmasi admin tidak dapat dibaca.', error);
-                showToast('Pesan konfirmasi tidak dapat dibaca dari penyimpanan sesi.');
-            }
-        }
-
-        function closeSidebar() {
-            document.getElementById('adminSidebar').classList.remove('is-open');
-            document.getElementById('sidebarScrim').hidden = true;
-            document.getElementById('openMenu').setAttribute('aria-expanded', 'false');
-            document.getElementById('openMenu').focus();
-        }
-
-        const authState = readAdminSession();
-        const accessPanel = document.getElementById('accessPanel');
-        const accessMessage = document.getElementById('accessMessage');
-        const adminLayout = document.getElementById('adminLayout');
-
-        if (!authState.session) {
-            accessPanel.hidden = false;
-            if (authState.unavailable) accessMessage.textContent = 'Penyimpanan browser tidak tersedia. Sesi admin demo tidak dapat diperiksa.';
-        } else {
-            accessPanel.hidden = true;
-            adminLayout.hidden = false;
-            document.getElementById('adminName').textContent = authState.session.name;
-            showAdminFlash();
-            const loadedBooks = readBooks();
-            books = loadedBooks || [];
-
-            const searchField = document.getElementById('searchBooks');
-            const genreFilter = document.getElementById('genreFilter');
-            const statusFilter = document.getElementById('statusFilter');
-            const bookRows = document.getElementById('bookRows');
-            const tableScroll = document.getElementById('tableScroll');
-            const noBooksState = document.getElementById('noBooksState');
-            const noResultsState = document.getElementById('noResultsState');
-            const bookListContent = document.getElementById('bookListContent');
-            const storageError = document.getElementById('storageError');
+        (function () {
             const deleteDialog = document.getElementById('deleteDialog');
-            const searchInput = document.getElementById('searchBooks');
+            const deleteMessage = document.getElementById('deleteMessage');
+            const deleteBookId = document.getElementById('deleteBookId');
+            let deleteTrigger = null;
 
-            if (!loadedBooks) {
-                bookListContent.hidden = true;
-                document.getElementById('bookListLoading').hidden = true;
-                storageError.textContent = 'Data buku tidak dapat dibaca dari penyimpanan browser. Muat ulang atau periksa penyimpanan situs.';
-                storageError.hidden = false;
-            } else {
-                document.getElementById('bookListLoading').hidden = true;
-                bookListContent.hidden = false;
-            }
-
-            [...new Set(books.map(book => String(book.genre || '').trim()).filter(Boolean))]
-                .sort((a, b) => a.localeCompare(b, 'id'))
-                .forEach(function (genre) {
-                    const option = document.createElement('option');
-                    option.value = genre;
-                    option.textContent = genre;
-                    genreFilter.append(option);
+            document.querySelectorAll('.js-delete-book').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    deleteTrigger = button;
+                    deleteBookId.value = button.dataset.id || '';
+                    deleteMessage.textContent = 'Buku “' + (button.dataset.title || '') + '” dan seluruh babnya akan dihapus dari database.';
+                    deleteDialog.showModal();
+                    document.getElementById('cancelDelete').focus();
                 });
-
-            function addCell(row, content, className) {
-                const cell = document.createElement('td');
-                if (className) cell.className = className;
-                if (content instanceof Node) cell.append(content);
-                else cell.textContent = content;
-                row.append(cell);
-                return cell;
-            }
-
-            function matchesFilters(book) {
-                const query = searchField.value.trim().toLocaleLowerCase('id');
-                const text = (String(book.title || '') + ' ' + String(book.author || '')).toLocaleLowerCase('id');
-                return (!query || text.includes(query))
-                    && (!genreFilter.value || book.genre === genreFilter.value)
-                    && (!statusFilter.value || book.status === statusFilter.value);
-            }
-
-            function makeBadge(text, className) {
-                const badge = document.createElement('span');
-                badge.className = 'badge ' + className;
-                badge.textContent = text;
-                return badge;
-            }
-
-            function renderBooks() {
-                bookRows.replaceChildren();
-                const filtered = books.filter(matchesFilters);
-                document.getElementById('resultCount').textContent = 'Menampilkan ' + filtered.length + ' dari ' + books.length + ' buku.';
-                noBooksState.hidden = books.length !== 0;
-                noResultsState.hidden = books.length === 0 || filtered.length !== 0;
-                tableScroll.hidden = books.length === 0 || filtered.length === 0;
-
-                filtered.forEach(function (book) {
-                    const row = document.createElement('tr');
-                    const cover = document.createElement('span');
-                    const icon = document.createElement('i');
-                    const titleBlock = document.createElement('span');
-                    const title = document.createElement('span');
-                    const author = document.createElement('span');
-                    const actions = document.createElement('div');
-                    const editLink = document.createElement('a');
-                    const statusButton = document.createElement('button');
-                    const deleteButton = document.createElement('button');
-                    const coverClass = COVER_CLASSES.includes(book.coverClass) ? book.coverClass : COVER_CLASSES[0];
-                    const iconClass = ALLOWED_ICONS.includes(book.icon) ? book.icon : ALLOWED_ICONS[0];
-
-                    cover.className = 'cover-thumb ' + coverClass;
-                    icon.className = iconClass;
-                    icon.setAttribute('aria-hidden', 'true');
-                    cover.append(icon);
-                    addCell(row, cover);
-
-                    titleBlock.className = 'book-title-block';
-                    title.className = 'book-title';
-                    title.textContent = book.title || 'Judul belum diisi';
-                    author.className = 'book-author';
-                    author.textContent = book.author || 'Penulis belum diisi';
-                    titleBlock.append(title, author);
-                    addCell(row, titleBlock);
-                    addCell(row, book.genre || 'Belum diisi');
-                    addCell(row, makeBadge(book.status === 'terbit' ? 'Terbit' : 'Draf', book.status === 'terbit' ? 'badge-terbit' : 'badge-draf'));
-                    addCell(row, makeBadge(book.akses === 'anggota' ? 'Anggota' : 'Gratis', 'badge-akses'));
-
-                    actions.className = 'row-actions';
-                    editLink.className = 'small-link';
-                    editLink.href = 'buku-form.php?id=' + encodeURIComponent(book.id);
-                    editLink.textContent = 'Ubah';
-                    statusButton.className = 'small-button';
-                    statusButton.type = 'button';
-                    statusButton.textContent = book.status === 'terbit' ? 'Jadikan draf' : 'Terbitkan';
-                    statusButton.setAttribute('aria-label', (book.status === 'terbit' ? 'Jadikan draf: ' : 'Terbitkan: ') + (book.title || 'buku tanpa judul'));
-                    statusButton.addEventListener('click', function () {
-                        const nextStatus = book.status === 'terbit' ? 'draf' : 'terbit';
-                        if (nextStatus === 'terbit' && !(Array.isArray(book.bab) && book.bab.some(chapter => String(chapter.isi || '').trim()))) {
-                            showToast('Buku perlu memiliki setidaknya satu bab berisi teks sebelum diterbitkan.');
-                            return;
-                        }
-                        const updated = books.map(item => item.id === book.id ? { ...item, status: nextStatus, updatedAt: new Date().toISOString() } : item);
-                        if (saveBooks(updated)) {
-                            books = updated;
-                            renderBooks();
-                            showToast(nextStatus === 'terbit' ? 'Buku diterbitkan.' : 'Buku dijadikan draf.');
-                        }
-                    });
-                    deleteButton.className = 'small-button danger';
-                    deleteButton.type = 'button';
-                    deleteButton.textContent = 'Hapus';
-                    deleteButton.setAttribute('aria-label', 'Hapus ' + (book.title || 'buku tanpa judul'));
-                    deleteButton.addEventListener('click', function () {
-                        deleteTargetId = book.id;
-                        deleteTrigger = deleteButton;
-                        document.getElementById('deleteMessage').textContent = 'Buku “' + (book.title || 'Judul belum diisi') + '” akan dihapus dari salinan admin di browser ini.';
-                        deleteDialog.showModal();
-                        document.getElementById('cancelDelete').focus();
-                    });
-                    actions.append(editLink, statusButton, deleteButton);
-                    addCell(row, actions);
-                    bookRows.append(row);
-                });
-            }
-
-            document.getElementById('confirmDelete').addEventListener('click', function () {
-                const removedBook = books.find(book => book.id === deleteTargetId);
-                const updated = books.filter(book => book.id !== deleteTargetId);
-                if (!removedBook) {
-                    deleteDialog.close();
-                    showToast('Buku tidak ditemukan dalam salinan katalog.');
-                    return;
-                }
-                if (saveBooks(updated)) {
-                    books = updated;
-                    renderBooks();
-                    deleteDialog.close();
-                    showToast('Buku dihapus');
-                }
-            });
-
-            deleteDialog.addEventListener('close', function () {
-                if (deleteTrigger && deleteTrigger.isConnected) deleteTrigger.focus();
-                else searchInput.focus();
-                deleteTargetId = '';
-                deleteTrigger = null;
-            });
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape' && deleteDialog.open) {
-                    event.preventDefault();
-                    deleteDialog.close();
-                }
             });
 
             document.getElementById('cancelDelete').addEventListener('click', function () {
                 deleteDialog.close();
             });
 
-            [searchField, genreFilter, statusFilter].forEach(field => field.addEventListener('input', renderBooks));
-            genreFilter.addEventListener('change', renderBooks);
-            statusFilter.addEventListener('change', renderBooks);
-            document.getElementById('resetFilters').addEventListener('click', function () {
-                searchField.value = '';
-                genreFilter.value = '';
-                statusFilter.value = '';
-                renderBooks();
-                searchField.focus();
+            deleteDialog.addEventListener('close', function () {
+                if (deleteTrigger && deleteTrigger.isConnected) deleteTrigger.focus();
+                deleteTrigger = null;
             });
+
+            const toast = document.getElementById('toast');
+            if (toast) {
+                window.setTimeout(function () { toast.hidden = true; }, 3500);
+            }
 
             const menuButton = document.getElementById('openMenu');
             const sidebar = document.getElementById('adminSidebar');
             const scrim = document.getElementById('sidebarScrim');
+            const closeBtn = document.getElementById('closeMenu');
+
+            function closeSidebar() {
+                sidebar.classList.remove('is-open');
+                scrim.hidden = true;
+                menuButton.setAttribute('aria-expanded', 'false');
+                menuButton.focus();
+            }
+
             menuButton.addEventListener('click', function () {
                 sidebar.classList.add('is-open');
                 scrim.hidden = false;
                 menuButton.setAttribute('aria-expanded', 'true');
-                document.getElementById('closeMenu').focus();
+                closeBtn.focus();
             });
-            document.getElementById('closeMenu').addEventListener('click', closeSidebar);
+            closeBtn.addEventListener('click', closeSidebar);
             scrim.addEventListener('click', closeSidebar);
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && sidebar.classList.contains('is-open')) closeSidebar();
@@ -479,9 +320,7 @@ $adminUser = require_admin('masuk.php');
                     if (window.matchMedia('(max-width: 720px)').matches) closeSidebar();
                 });
             });
-
-            renderBooks();
-        }
+        })();
     </script>
 </body>
 </html>
