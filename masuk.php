@@ -2,7 +2,40 @@
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
 start_secure_session();
-$safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
+
+$safeNext = safe_redirect_target($_POST['next'] ?? $_GET['next'] ?? null, 'koleksi.php');
+$loggedInUser = current_user();
+$emailValue = '';
+$errors = ['email' => '', 'sandi' => ''];
+$formError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $loggedInUser === null) {
+    $emailValue = trim((string) ($_POST['email'] ?? ''));
+    $sandiValue = (string) ($_POST['sandi'] ?? '');
+
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+        $formError = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } else {
+        if ($emailValue === '') {
+            $errors['email'] = 'Email wajib diisi.';
+        } elseif (!filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Format email belum benar, contoh: nama@email.com.';
+        }
+
+        if ($sandiValue === '') {
+            $errors['sandi'] = 'Kata sandi wajib diisi.';
+        }
+
+        if ($errors['email'] === '' && $errors['sandi'] === '') {
+            $result = attempt_login($emailValue, $sandiValue);
+            if ($result['ok'] && is_array($result['user'])) {
+                login_user($result['user']);
+                redirect_to($safeNext);
+            }
+            $formError = $result['error'] ?? 'Gagal masuk. Silakan coba lagi.';
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -278,31 +311,32 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
     <?php render_partial('header', ['logoSub' => 'MASUK', 'useNavTag' => true]); ?>
 
     <main class="auth-area">
+        <?php if ($loggedInUser === null): ?>
         <section class="auth-card" id="kartuMasuk" aria-labelledby="judulMasuk">
             <h1 id="judulMasuk">Masuk</h1>
             <p class="auth-intro">Selamat datang kembali. Lanjutkan bacaanmu di AryaBook.</p>
-            <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
 
-            <form id="formMasuk" novalidate>
+            <form id="formMasuk" method="post" action="masuk.php" novalidate>
                 <?= csrf_field() ?>
+                <input type="hidden" name="next" value="<?= e($safeNext) ?>">
                 <div class="field">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="err-email">
-                    <p class="field-error" id="err-email" aria-live="polite"></p>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" value="<?= e($emailValue) ?>"<?= $errors['email'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-email">
+                    <p class="field-error" id="err-email" aria-live="polite"><?= e($errors['email']) ?></p>
                 </div>
 
                 <div class="field">
                     <label for="sandi">Kata sandi</label>
                     <div class="input-wrap">
-                        <input type="password" id="sandi" name="sandi" autocomplete="current-password" aria-describedby="err-sandi">
+                        <input type="password" id="sandi" name="sandi" autocomplete="current-password"<?= $errors['sandi'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-sandi">
                         <button type="button" class="toggle-pass" id="toggleSandi" aria-label="Tampilkan kata sandi" aria-pressed="false">
                             <i class="far fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
-                    <p class="field-error" id="err-sandi" aria-live="polite"></p>
+                    <p class="field-error" id="err-sandi" aria-live="polite"><?= e($errors['sandi']) ?></p>
                 </div>
 
-                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"><?= e($formError) ?></p>
 
                 <button type="submit" class="btn-utama" id="btnMasuk">Masuk</button>
             </form>
@@ -310,14 +344,17 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
             <p class="auth-atas"><a href="#" id="lupaSandi">Lupa kata sandi?</a></p>
             <p class="auth-tambahan">Belum punya akun? <a href="daftar.php">Daftar</a></p>
         </section>
-
-        <section class="auth-card" id="kartuSudahMasuk" hidden aria-labelledby="judulSudahMasuk">
-            <h1 id="judulSudahMasuk">Kamu sudah masuk sebagai <span id="namaSesi"></span></h1>
+        <?php else: ?>
+        <section class="auth-card" id="kartuSudahMasuk" aria-labelledby="judulSudahMasuk">
+            <h1 id="judulSudahMasuk">Kamu sudah masuk sebagai <span id="namaSesi"><?= e((string) $loggedInUser['name']) ?></span></h1>
             <p class="auth-intro">Koleksi dan progres bacamu sudah siap dilanjutkan.</p>
-            <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
             <a class="btn-utama" href="koleksi.php">Ke Koleksi</a>
-            <button type="button" class="btn-samping" id="btnKeluarKartu">Keluar</button>
+            <form method="post" action="keluar.php">
+                <?= csrf_field() ?>
+                <button type="submit" class="btn-samping" id="btnKeluarKartu">Keluar</button>
+            </form>
         </section>
+        <?php endif; ?>
     </main>
 
     <?php render_partial('footer'); ?>
@@ -326,24 +363,9 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
-    // Simulasi browser sampai autentikasi MySQL + password_hash() diaktifkan.
     (function () {
-        var TUJUAN_AMAN = <?= json_encode($safeNext, JSON_UNESCAPED_SLASHES) ?>;
-
-        function bacaSesi() {
-            try {
-                var mentah = localStorage.getItem('pp_session');
-                return mentah ? JSON.parse(mentah) : null;
-            } catch (err) {
-                return null;
-            }
-        }
-
-        function simpanSesi(nama, email) {
-            try {
-                localStorage.setItem('pp_session', JSON.stringify({ name: nama, email: email }));
-            } catch (err) {}
-        }
+        var form = document.getElementById('formMasuk');
+        if (!form) return;
 
         function tampilkanToast(pesan) {
             var toast = document.getElementById('toast');
@@ -371,27 +393,6 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
             return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nilai);
         }
 
-        function namaDariEmail(email) {
-            var bagian = email.split('@')[0];
-            if (!bagian) return 'Pembaca';
-            return bagian.charAt(0).toUpperCase() + bagian.slice(1);
-        }
-
-        var sesi = bacaSesi();
-        if (sesi && typeof sesi.name === 'string' && sesi.name.trim()) {
-            document.getElementById('namaSesi').textContent = sesi.name.trim();
-            document.getElementById('kartuMasuk').hidden = true;
-            document.getElementById('kartuSudahMasuk').hidden = false;
-            document.getElementById('btnKeluarKartu').addEventListener('click', function () {
-                try {
-                    localStorage.removeItem('pp_session');
-                } catch (err) {}
-                window.location.href = 'index.php';
-            });
-            return;
-        }
-
-        var form = document.getElementById('formMasuk');
         var emailInput = document.getElementById('email');
         var sandiInput = document.getElementById('sandi');
 
@@ -413,12 +414,10 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
 
         document.getElementById('lupaSandi').addEventListener('click', function (e) {
             e.preventDefault();
-            tampilkanToast('Fitur ini belum tersedia di prototipe');
+            tampilkanToast('Fitur reset kata sandi belum tersedia.');
         });
 
         form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
             var email = emailInput.value.trim();
             var sandi = sandiInput.value;
             var pesanEmail = !email
@@ -430,23 +429,14 @@ $safeNext = safe_redirect_target($_GET['next'] ?? null, 'koleksi.php');
             var okSandi = tampilkanGalat('sandi', 'err-sandi', pesanSandi);
 
             if (!okEmail) {
+                e.preventDefault();
                 emailInput.focus();
                 return;
             }
             if (!okSandi) {
+                e.preventDefault();
                 sandiInput.focus();
-                return;
             }
-
-            var nama = namaDariEmail(email);
-            simpanSesi(nama, email);
-
-            document.getElementById('formStatus').textContent = 'Berhasil masuk sebagai ' + nama + '. Mengalihkan…';
-            document.getElementById('btnMasuk').disabled = true;
-
-            window.setTimeout(function () {
-                window.location.href = TUJUAN_AMAN;
-            }, 900);
         });
     })();
 </script>

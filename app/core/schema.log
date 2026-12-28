@@ -23,3 +23,22 @@
   Alasan    : inisialisasi log perubahan schema sebelum migrasi database MySQL dimulai.
   Dampak    : aplikasi masih berjalan tanpa koneksi database aktif (lazy PDO connection).
   Berkas    : app/core/database.php, app/config/app.php
+
+[2026-12-28] [v0.1.0] [TAMBAH] users, genres, books, chapters, collections, reading_progress, reader_preferences
+  Perubahan : membuat 7 tabel awal (InnoDB, utf8mb4_unicode_ci):
+              - users (id, name, email UNIQUE, password_hash, role, membership_status, membership_plan, membership_expires_at, created_at, updated_at)
+              - genres (id, name UNIQUE, slug UNIQUE, created_at)
+              - books (id, genre_id FK -> genres ON DELETE SET NULL, title, slug UNIQUE, author, year, pages, rating, synopsis, quote, quote_type, cover_mode, cover_class, cover_icon, cover_image_path, status, akses, created_by FK -> users ON DELETE SET NULL, created_at, updated_at)
+              - chapters (id, book_id FK -> books ON DELETE CASCADE, title, content MEDIUMTEXT, sort_order, created_at, updated_at)
+              - collections (id, user_id FK -> users ON DELETE CASCADE, book_id FK -> books ON DELETE CASCADE, status, progress, created_at, updated_at; UNIQUE user_id + book_id)
+              - reading_progress (PK user_id + book_id, chapter_id FK -> chapters ON DELETE SET NULL, scroll_y, updated_at)
+              - reader_preferences (PK user_id FK -> users ON DELETE CASCADE, theme, font, size_px, bookmark, updated_at)
+  Alasan    : fondasi migrasi dari simulasi localStorage ke database MySQL untuk PHP native di InfinityFree. Verifikasi email, reset password, dan tabel transaksi/langganan sengaja ditunda ke tahap berikutnya.
+  Dampak    : schema awal, belum ada data lama di server; auth handler PHP dan admin guard belum terhubung.
+  Berkas    : database/schema.sql, .htaccess
+
+[2026-12-28] [v0.1.0] [TAMBAH] seed awal (genres, users)
+  Perubahan : menambahkan seed 8 genre awal (Fiksi, Sastra, Fantasi, Romansa, Misteri, Sejarah, Sains, Biografi) dan 1 akun admin default (admin@aryabook.local, role admin, password di-hash bcrypt).
+  Alasan    : menyediakan data minimal untuk pengujian awal dan login admin.
+  Dampak    : menggunakan ON DUPLICATE KEY UPDATE agar aman dijalankan ulang; kata sandi admin default wajib diganti setelah login pertama.
+  Berkas    : database/seed.sql

@@ -2,6 +2,79 @@
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
 start_secure_session();
+
+if (is_logged_in()) {
+    redirect_to('koleksi.php');
+}
+
+$namaValue = '';
+$emailValue = '';
+$setujuChecked = false;
+$errors = [
+    'nama' => '',
+    'email' => '',
+    'sandi' => '',
+    'konfirmasi' => '',
+    'setuju' => '',
+];
+$formError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $namaValue = trim((string) ($_POST['nama'] ?? ''));
+    $emailValue = trim((string) ($_POST['email'] ?? ''));
+    $sandiValue = (string) ($_POST['sandi'] ?? '');
+    $konfirmasiValue = (string) ($_POST['konfirmasi'] ?? '');
+    $setujuChecked = isset($_POST['setuju']);
+
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+        $formError = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } else {
+        if ($namaValue === '') {
+            $errors['nama'] = 'Nama lengkap wajib diisi.';
+        } elseif (strlen($namaValue) > 100) {
+            $errors['nama'] = 'Nama lengkap maksimal 100 karakter.';
+        }
+
+        if ($emailValue === '') {
+            $errors['email'] = 'Email wajib diisi.';
+        } elseif (!filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Format email belum benar, contoh: nama@email.com.';
+        }
+
+        if ($sandiValue === '') {
+            $errors['sandi'] = 'Kata sandi wajib diisi.';
+        } elseif (strlen($sandiValue) < 8) {
+            $errors['sandi'] = 'Kata sandi minimal 8 karakter.';
+        }
+
+        if ($konfirmasiValue === '') {
+            $errors['konfirmasi'] = 'Konfirmasi kata sandi wajib diisi.';
+        } elseif ($konfirmasiValue !== $sandiValue) {
+            $errors['konfirmasi'] = 'Konfirmasi kata sandi tidak sama.';
+        }
+
+        if (!$setujuChecked) {
+            $errors['setuju'] = 'Kamu harus menyetujui syarat & ketentuan.';
+        }
+
+        $hasError = false;
+        foreach ($errors as $message) {
+            if ($message !== '') {
+                $hasError = true;
+                break;
+            }
+        }
+
+        if (!$hasError) {
+            $result = register_user($namaValue, $emailValue, $sandiValue);
+            if ($result['ok'] && is_array($result['user'])) {
+                login_user($result['user']);
+                redirect_to('koleksi.php');
+            }
+            $formError = $result['error'] ?? 'Pendaftaran gagal. Silakan coba lagi.';
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -264,47 +337,46 @@ start_secure_session();
         <section class="auth-card" aria-labelledby="judulDaftar">
             <h1 id="judulDaftar">Daftar akun</h1>
             <p class="auth-intro">Buat akun untuk menyimpan koleksi dan progres bacamu.</p>
-            <p class="catatan-prototipe"><i class="fas fa-info-circle" aria-hidden="true"></i> Mode prototipe: data tidak dikirim ke server.</p>
 
-            <form id="formDaftar" novalidate>
+            <form id="formDaftar" method="post" action="daftar.php" novalidate>
                 <?= csrf_field() ?>
                 <div class="field">
                     <label for="nama">Nama lengkap</label>
-                    <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Budi Santoso" aria-describedby="err-nama">
-                    <p class="field-error" id="err-nama" aria-live="polite"></p>
+                    <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Budi Santoso" value="<?= e($namaValue) ?>"<?= $errors['nama'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-nama">
+                    <p class="field-error" id="err-nama" aria-live="polite"><?= e($errors['nama']) ?></p>
                 </div>
 
                 <div class="field">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" aria-describedby="err-email">
-                    <p class="field-error" id="err-email" aria-live="polite"></p>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="nama@email.com" value="<?= e($emailValue) ?>"<?= $errors['email'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-email">
+                    <p class="field-error" id="err-email" aria-live="polite"><?= e($errors['email']) ?></p>
                 </div>
 
                 <div class="field">
                     <label for="sandi">Kata sandi</label>
                     <div class="input-wrap">
-                        <input type="password" id="sandi" name="sandi" autocomplete="new-password" aria-describedby="err-sandi kekuatan">
+                        <input type="password" id="sandi" name="sandi" autocomplete="new-password"<?= $errors['sandi'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-sandi kekuatan">
                         <button type="button" class="toggle-pass" id="toggleSandi" aria-label="Tampilkan kata sandi" aria-pressed="false">
                             <i class="far fa-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                     <p class="kekuatan" id="kekuatan" aria-live="polite">Kekuatan kata sandi: <strong id="kekuatanNilai">—</strong></p>
-                    <p class="field-error" id="err-sandi" aria-live="polite"></p>
+                    <p class="field-error" id="err-sandi" aria-live="polite"><?= e($errors['sandi']) ?></p>
                 </div>
 
                 <div class="field">
                     <label for="konfirmasi">Konfirmasi kata sandi</label>
-                    <input type="password" id="konfirmasi" name="konfirmasi" autocomplete="new-password" aria-describedby="err-konfirmasi">
-                    <p class="field-error" id="err-konfirmasi" aria-live="polite"></p>
+                    <input type="password" id="konfirmasi" name="konfirmasi" autocomplete="new-password"<?= $errors['konfirmasi'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-konfirmasi">
+                    <p class="field-error" id="err-konfirmasi" aria-live="polite"><?= e($errors['konfirmasi']) ?></p>
                 </div>
 
                 <div class="check-row">
-                    <input type="checkbox" id="setuju" name="setuju" aria-describedby="err-setuju">
+                    <input type="checkbox" id="setuju" name="setuju" value="1"<?= $setujuChecked ? ' checked' : '' ?><?= $errors['setuju'] !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="err-setuju">
                     <label for="setuju">Saya setuju dengan syarat &amp; ketentuan</label>
                 </div>
-                <p class="field-error" id="err-setuju" aria-live="polite"></p>
+                <p class="field-error" id="err-setuju" aria-live="polite"><?= e($errors['setuju']) ?></p>
 
-                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"><?= e($formError) ?></p>
 
                 <button type="submit" class="btn-utama" id="btnDaftar">Daftar</button>
             </form>
@@ -317,14 +389,7 @@ start_secure_session();
 </div>
 
 <script>
-    // Simulasi browser sampai registrasi MySQL + password_hash() diaktifkan.
     (function () {
-        function simpanSesi(nama, email) {
-            try {
-                localStorage.setItem('pp_session', JSON.stringify({ name: nama, email: email }));
-            } catch (err) {}
-        }
-
         function tampilkanGalat(idInput, idGalat, pesan) {
             var input = document.getElementById(idInput);
             var galat = document.getElementById(idGalat);
@@ -395,8 +460,6 @@ start_secure_session();
         });
 
         form.addEventListener('submit', function (e) {
-            e.preventDefault();
-
             var nama = namaInput.value.trim();
             var email = emailInput.value.trim();
             var sandi = sandiInput.value;
@@ -420,19 +483,11 @@ start_secure_session();
             var urutan = ['nama', 'email', 'sandi', 'konfirmasi', 'setuju'];
             for (var i = 0; i < hasil.length; i++) {
                 if (!hasil[i]) {
+                    e.preventDefault();
                     document.getElementById(urutan[i]).focus();
                     return;
                 }
             }
-
-            simpanSesi(nama, email);
-
-            document.getElementById('formStatus').textContent = 'Pendaftaran berhasil. Mengalihkan ke koleksimu…';
-            document.getElementById('btnDaftar').disabled = true;
-
-            window.setTimeout(function () {
-                window.location.href = 'koleksi.php';
-            }, 900);
         });
     })();
 </script>

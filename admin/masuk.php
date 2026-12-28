@@ -1,6 +1,49 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+start_secure_session();
+
+if (is_admin()) {
+    redirect_to('index.php');
+}
+
+$emailValue = '';
+$emailError = '';
+$passwordError = '';
+$formError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $emailValue = trim((string) ($_POST['email'] ?? ''));
+    $passwordValue = (string) ($_POST['password'] ?? '');
+
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+        $formError = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } else {
+        if ($emailValue === '') {
+            $emailError = 'Email wajib diisi.';
+        } elseif (!filter_var($emailValue, FILTER_VALIDATE_EMAIL)) {
+            $emailError = 'Masukkan alamat email yang valid.';
+        }
+
+        if (trim($passwordValue) === '') {
+            $passwordError = 'Kata sandi wajib diisi.';
+        }
+
+        if ($emailError === '' && $passwordError === '') {
+            $result = attempt_login($emailValue, $passwordValue);
+            if ($result['ok'] && is_array($result['user'])) {
+                if (($result['user']['role'] ?? '') !== 'admin') {
+                    $formError = 'Akun ini tidak memiliki akses panel admin.';
+                } else {
+                    login_user($result['user']);
+                    redirect_to('index.php');
+                }
+            } else {
+                $formError = $result['error'] ?? 'Email atau kata sandi tidak sesuai.';
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -207,57 +250,34 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
         <section class="login-card" aria-labelledby="loginHeading">
             <p class="eyebrow">RUANG PENGELOLAAN</p>
             <h1 id="loginHeading">Masuk admin</h1>
-            <p class="intro">Kelola katalog buku untuk prototipe AryaBook.</p>
-            <p class="demo-note">Demo: isi email dan kata sandi apa saja</p>
-            <form id="loginForm" novalidate>
+            <p class="intro">Masuk dengan akun admin untuk mengelola katalog buku AryaBook.</p>
+            <form id="loginForm" method="post" action="masuk.php" novalidate>
+                <?= csrf_field() ?>
                 <div class="field">
                     <label for="email">Email</label>
-                    <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="emailError">
-                    <small class="field-error" id="emailError"></small>
+                    <input id="email" name="email" type="email" autocomplete="email" required value="<?= e($emailValue) ?>"<?= $emailError !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="emailError">
+                    <small class="field-error" id="emailError"><?= e($emailError) ?></small>
                 </div>
                 <div class="field">
                     <label for="password">Kata sandi</label>
-                    <input id="password" name="password" type="password" autocomplete="off" required aria-describedby="passwordError">
-                    <small class="field-error" id="passwordError"></small>
+                    <input id="password" name="password" type="password" autocomplete="current-password" required<?= $passwordError !== '' ? ' aria-invalid="true"' : '' ?> aria-describedby="passwordError">
+                    <small class="field-error" id="passwordError"><?= e($passwordError) ?></small>
                 </div>
                 <button class="submit-button" type="submit">Masuk ke panel</button>
-                <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+                <p class="form-status" id="formStatus" role="status" aria-live="polite"><?= e($formError) ?></p>
             </form>
         </section>
     </main>
-    <footer class="page-footer">Panel admin prototipe · AryaBook</footer>
+    <footer class="page-footer">Panel admin · AryaBook</footer>
     <script>
-        const ADMIN_SESSION_KEY = 'pp_admin';
-        const loginStatus = document.getElementById('formStatus');
-
-        function readAdminSession() {
-            try {
-                const raw = localStorage.getItem(ADMIN_SESSION_KEY);
-                const session = raw ? JSON.parse(raw) : null;
-                return {
-                    session: session && session.role === 'admin' && typeof session.name === 'string' ? session : null,
-                    unavailable: false
-                };
-            } catch (error) {
-                return { session: null, unavailable: true };
-            }
-        }
-
-        const currentSession = readAdminSession();
-        if (currentSession.session) {
-            window.location.replace('index.php');
-        } else if (currentSession.unavailable) {
-            loginStatus.textContent = 'Penyimpanan browser tidak tersedia. Sesi demo tidak dapat dibuat.';
-        }
-
         const loginForm = document.getElementById('loginForm');
         const emailField = document.getElementById('email');
         const passwordField = document.getElementById('password');
         const emailError = document.getElementById('emailError');
         const passwordError = document.getElementById('passwordError');
+        const loginStatus = document.getElementById('formStatus');
 
         loginForm.addEventListener('submit', function (event) {
-            event.preventDefault();
             emailError.textContent = '';
             passwordError.textContent = '';
             emailField.removeAttribute('aria-invalid');
@@ -286,22 +306,9 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
             });
 
             if (invalidFields.length) {
-                passwordField.value = '';
+                event.preventDefault();
                 invalidFields[0].focus();
-                return;
             }
-
-            const name = email.slice(0, email.indexOf('@')) || 'Admin';
-            try {
-                localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ name: name, role: 'admin' }));
-            } catch (error) {
-                loginStatus.textContent = 'Sesi demo tidak dapat disimpan. Periksa pengaturan penyimpanan browser.';
-                passwordField.value = '';
-                return;
-            }
-
-            passwordField.value = '';
-            window.location.href = 'index.php';
         });
     </script>
 </body>

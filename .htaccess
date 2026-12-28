@@ -5,6 +5,7 @@ ErrorDocument 404 /404.php
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^app/ - [F,L]
+    RewriteRule ^database/ - [F,L]
     RewriteRule ^tests/ - [F,L]
 </IfModule>
 

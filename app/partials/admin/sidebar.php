@@ -14,7 +14,10 @@ $activeNav = $activeNav ?? '';
         <?php endforeach; ?>
         <div class="nav-separator"></div>
         <a href="../index.php"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Lihat situs</a>
-        <button id="logoutButton" type="button"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
+        <form method="post" action="keluar.php" style="margin:0;">
+            <?= csrf_field() ?>
+            <button id="logoutButton" type="submit"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Keluar</button>
+        </form>
     </nav>
     <div class="sidebar-spacer"></div>
 </aside>

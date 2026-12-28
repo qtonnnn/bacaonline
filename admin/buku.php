@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
+$adminUser = require_admin('masuk.php');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -208,13 +209,10 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
         }
 
         function readAdminSession() {
-            try {
-                const raw = localStorage.getItem(ADMIN_SESSION_KEY);
-                const session = raw ? JSON.parse(raw) : null;
-                return { session: session && session.role === 'admin' && typeof session.name === 'string' ? session : null, unavailable: false };
-            } catch (error) {
-                return { session: null, unavailable: true };
-            }
+            return {
+                session: <?= json_encode(['name' => (string) $adminUser['name'], 'role' => 'admin'], JSON_UNESCAPED_UNICODE) ?>,
+                unavailable: false
+            };
         }
 
         function readBooks() {
@@ -480,15 +478,6 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
                 link.addEventListener('click', function () {
                     if (window.matchMedia('(max-width: 720px)').matches) closeSidebar();
                 });
-            });
-            document.getElementById('logoutButton').addEventListener('click', function () {
-                try {
-                    localStorage.removeItem(ADMIN_SESSION_KEY);
-                    window.location.href = 'masuk.php';
-                } catch (error) {
-                    storageError.textContent = 'Sesi demo tidak dapat dihapus. Periksa penyimpanan browser.';
-                    storageError.hidden = false;
-                }
             });
 
             renderBooks();

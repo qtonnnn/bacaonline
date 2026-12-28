@@ -347,7 +347,7 @@
     // di sisi server dengan PHP (password_hash + sesi PHP).
     function initHeaderSession() {
         var tautan = document.getElementById('profilLink');
-        if (!tautan) return;
+        if (!tautan || tautan.dataset.serverSession === 'true') return;
 
         var sesi = readSession();
         if (!sesi) return;
