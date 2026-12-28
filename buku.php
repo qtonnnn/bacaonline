@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$publicBooksForJs = [];
+try {
+    $rows = fetch_published_books();
+    foreach ($rows as $row) {
+        $publicBooksForJs[] = format_public_book_for_js($row);
+    }
+} catch (Throwable $error) {
+    // Biarkan array kosong bila database belum dikonfigurasi.
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -778,10 +788,9 @@ require_once __DIR__ . '/app/bootstrap.php';
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="books-data.js"></script>
 <script>
-// Data sementara dimuat dari books-data.js; akan diganti query database saat pindah ke PHP (buku.php?id=...).
-const BOOKS = Array.isArray(window.PUSTAKA_BOOKS) ? window.PUSTAKA_BOOKS : [];
+// Data buku dimuat langsung dari MySQL (tabel books berstatus 'terbit').
+const BOOKS = <?= json_encode($publicBooksForJs, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
 function fallbackText(value, fallback = 'Belum tersedia') {
     const trimmed = String(value || '').trim();

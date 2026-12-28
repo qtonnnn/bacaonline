@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$catalogBooks = [];
+try {
+    $catalogBooks = fetch_published_books();
+} catch (Throwable $error) {
+    // Tetap tampilkan halaman Jelajah bila database belum dikonfigurasi.
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -730,7 +737,47 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     </div>
 
-    <div class="explore-grid"></div>
+    <div class="explore-grid">
+        <?php foreach ($catalogBooks as $index => $book):
+            $coverClass = in_array((string) ($book['cover_class'] ?? ''), BOOK_COVER_CLASSES, true) ? (string) $book['cover_class'] : 'cover-1';
+            $coverIcon = in_array((string) ($book['cover_icon'] ?? ''), BOOK_COVER_ICONS, true) ? (string) $book['cover_icon'] : 'fas fa-feather';
+            $coverMode = (string) ($book['cover_mode'] ?? 'tema');
+            $coverPath = (string) ($book['cover_image_path'] ?? '');
+            $ratingText = number_format((float) ($book['rating'] ?? 0), 1, '.', '');
+        ?>
+        <article class="book-card">
+            <div class="cover-wrapper <?= e($coverClass) ?>"
+                 role="button"
+                 tabindex="0"
+                 aria-label="Lihat detail <?= e((string) $book['title']) ?>"
+                 data-id="<?= e((string) $book['slug']) ?>"
+                 data-title="<?= e((string) $book['title']) ?>"
+                 data-author="<?= e((string) $book['author']) ?>"
+                 data-year="<?= e((string) ($book['year'] ?? '')) ?>"
+                 data-rating="<?= e($ratingText) ?>"
+                 data-synopsis="<?= e((string) $book['synopsis']) ?>"
+                 data-genre="<?= e((string) ($book['genre_name'] ?? '')) ?>"
+                 data-pages="<?= e((string) ($book['pages'] ?? '')) ?>"
+                 data-quote="<?= e((string) ($book['quote'] ?? '')) ?>"
+                 data-quote-type="<?= e((string) ($book['quote_type'] ?? '')) ?>"
+                 data-akses="<?= e((string) ($book['akses'] ?? 'gratis')) ?>">
+                <?php if ($coverMode === 'gambar' && $coverPath !== ''): ?>
+                    <img src="<?= e($coverPath) ?>" alt="Sampul <?= e((string) $book['title']) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                <?php else: ?>
+                    <i class="<?= e($coverIcon) ?>" aria-hidden="true"></i>
+                <?php endif; ?>
+            </div>
+            <div class="book-info">
+                <h3><?= e((string) $book['title']) ?></h3>
+                <p class="author"><?= e((string) $book['author']) ?></p>
+                <div class="book-meta">
+                    <span class="genre-badge"><?= e((string) ($book['genre_name'] ?? 'Umum')) ?></span>
+                    <span class="rating"><i class="fas fa-star" aria-hidden="true"></i> <?= e($ratingText) ?></span>
+                </div>
+            </div>
+        </article>
+        <?php endforeach; ?>
+    </div>
 
     <p id="catalogEmptyState" role="status" aria-live="polite" hidden>Tidak ada buku yang cocok dengan pencarian atau filter ini.</p>
 

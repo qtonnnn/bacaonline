@@ -339,3 +339,65 @@ function delete_book_by_id(int $bookId): ?string
     $coverPath = $row['cover_image_path'] ?? null;
     return is_string($coverPath) && $coverPath !== '' ? $coverPath : null;
 }
+
+/**
+ * Mengambil daftar buku berstatus 'terbit' untuk halaman publik beserta jumlah bab.
+ */
+function fetch_published_books(int $limit = 0): array
+{
+    $sql = "SELECT b.id, b.title, b.slug, b.author, b.year, b.pages, b.rating,
+                   b.synopsis, b.quote, b.quote_type,
+                   b.cover_mode, b.cover_class, b.cover_icon, b.cover_image_path,
+                   b.akses, b.updated_at,
+                   g.name AS genre_name, g.slug AS genre_slug,
+                   (SELECT COUNT(*) FROM chapters c WHERE c.book_id = b.id AND TRIM(c.content) <> '') AS chapter_count
+            FROM books b
+            LEFT JOIN genres g ON g.id = b.genre_id
+            WHERE b.status = 'terbit'
+            ORDER BY b.updated_at DESC, b.id DESC";
+
+    if ($limit > 0) {
+        $sql .= ' LIMIT :lim';
+        $stmt = db()->prepare($sql);
+        $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+    } else {
+        $stmt = db()->query($sql);
+    }
+
+    $rows = $stmt->fetchAll();
+    return is_array($rows) ? $rows : [];
+}
+
+/**
+ * Mengonversi baris buku MySQL ke format objek yang dipakai skrip detail publik (buku.php).
+ */
+function format_public_book_for_js(array $row): array
+{
+    $chapterCount = (int) ($row['chapter_count'] ?? 0);
+    return [
+        'id' => (string) ($row['slug'] ?? ''),
+        'dbId' => (int) ($row['id'] ?? 0),
+        'title' => (string) ($row['title'] ?? ''),
+        'author' => (string) ($row['author'] ?? ''),
+        'year' => $row['year'] !== null ? (string) $row['year'] : '',
+        'rating' => number_format((float) ($row['rating'] ?? 0), 1, '.', ''),
+        'genre' => (string) ($row['genre_name'] ?? ''),
+        'genreSlug' => (string) ($row['genre_slug'] ?? ''),
+        'pages' => $row['pages'] !== null ? (string) $row['pages'] : '',
+        'synopsis' => (string) ($row['synopsis'] ?? ''),
+        'quote' => (string) ($row['quote'] ?? ''),
+        'quoteType' => (string) ($row['quote_type'] ?? ''),
+        'coverMode' => (string) ($row['cover_mode'] ?? 'tema'),
+        'coverClass' => in_array((string) ($row['cover_class'] ?? ''), BOOK_COVER_CLASSES, true)
+            ? (string) $row['cover_class']
+            : 'cover-1',
+        'icon' => in_array((string) ($row['cover_icon'] ?? ''), BOOK_COVER_ICONS, true)
+            ? (string) $row['cover_icon']
+            : 'fas fa-feather',
+        'coverImagePath' => (string) ($row['cover_image_path'] ?? ''),
+        'akses' => (string) ($row['akses'] ?? 'gratis'),
+        'hasChapters' => $chapterCount > 0,
+        'chapterCount' => $chapterCount,
+    ];
+}

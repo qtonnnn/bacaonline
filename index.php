@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$homeGenres = [];
+$recommendedBooks = [];
+try {
+    $homeGenres = array_slice(fetch_all_genres(), 0, 6);
+    $recommendedBooks = fetch_published_books(6);
+} catch (Throwable $error) {
+    // Tetap tampilkan beranda tanpa fatal error jika database belum dikonfigurasi.
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -411,12 +420,63 @@ require_once __DIR__ . '/app/bootstrap.php';
         <h2>Kategori pilihan</h2>
         <a href="jelajah.php">Lihat semua</a>
     </div>
+    <?php if ($homeGenres !== []): ?>
+    <div class="category-grid">
+        <?php foreach ($homeGenres as $genre): ?>
+        <a class="category-card" href="jelajah.php?genre=<?= e(rawurlencode((string) $genre['name'])) ?>" style="text-decoration:none;color:inherit;">
+            <i class="fas fa-book-open" aria-hidden="true"></i>
+            <span><?= e((string) $genre['name']) ?></span>
+        </a>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
 
     <!-- buku terbaru / rekomendasi -->
     <div class="section-label" style="margin-top: 4rem;">
         <h2>Rekomendasi untukmu</h2>
         <a href="jelajah.php">Jelajahi lainnya <i class="fas fa-arrow-right"></i></a>
     </div>
+    <?php if ($recommendedBooks !== []): ?>
+    <div class="book-grid">
+        <?php foreach ($recommendedBooks as $book):
+            $coverClass = in_array((string) ($book['cover_class'] ?? ''), BOOK_COVER_CLASSES, true) ? (string) $book['cover_class'] : 'cover-1';
+            $coverIcon = in_array((string) ($book['cover_icon'] ?? ''), BOOK_COVER_ICONS, true) ? (string) $book['cover_icon'] : 'fas fa-feather';
+            $coverMode = (string) ($book['cover_mode'] ?? 'tema');
+            $coverPath = (string) ($book['cover_image_path'] ?? '');
+            $ratingText = number_format((float) ($book['rating'] ?? 0), 1, '.', '');
+        ?>
+        <article class="book-card">
+            <div class="book-cover <?= e($coverClass) ?>"
+                 role="button"
+                 tabindex="0"
+                 aria-label="Lihat detail <?= e((string) $book['title']) ?>"
+                 data-id="<?= e((string) $book['slug']) ?>"
+                 data-title="<?= e((string) $book['title']) ?>"
+                 data-author="<?= e((string) $book['author']) ?>"
+                 data-year="<?= e((string) ($book['year'] ?? '')) ?>"
+                 data-rating="<?= e($ratingText) ?>"
+                 data-synopsis="<?= e((string) $book['synopsis']) ?>"
+                 data-genre="<?= e((string) ($book['genre_name'] ?? '')) ?>"
+                 data-pages="<?= e((string) ($book['pages'] ?? '')) ?>"
+                 data-quote="<?= e((string) ($book['quote'] ?? '')) ?>"
+                 data-quote-type="<?= e((string) ($book['quote_type'] ?? '')) ?>"
+                 data-akses="<?= e((string) ($book['akses'] ?? 'gratis')) ?>">
+                <?php if ($coverMode === 'gambar' && $coverPath !== ''): ?>
+                    <img src="<?= e($coverPath) ?>" alt="Sampul <?= e((string) $book['title']) ?>" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">
+                <?php else: ?>
+                    <i class="<?= e($coverIcon) ?>" aria-hidden="true"></i>
+                <?php endif; ?>
+            </div>
+            <div class="book-info">
+                <h4><?= e((string) $book['title']) ?></h4>
+                <p><?= e((string) $book['author']) ?></p>
+            </div>
+        </article>
+        <?php endforeach; ?>
+    </div>
+    <?php else: ?>
+    <p style="color:#6f675d;font-size:0.95rem;">Belum ada buku terbit di katalog.</p>
+    <?php endif; ?>
 
     <?php render_partial('footer'); ?>
 </div>
