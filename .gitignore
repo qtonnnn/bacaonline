@@ -1,0 +1,6 @@
+# Konfigurasi lokal (jangan di-commit)
+app/config/local.php
+
+# Unggahan sampul pengguna
+uploads/covers/*
+!uploads/covers/.htaccess
