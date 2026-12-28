@@ -1,6 +1,45 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/app/bootstrap.php';
+
+$currentUser = current_user();
+$membershipMessage = '';
+$membershipError = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $currentUser !== null) {
+    if (!csrf_verify($_POST['_csrf'] ?? null)) {
+        $membershipError = 'Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.';
+    } else {
+        $action = trim((string) ($_POST['action'] ?? ''));
+        $userId = (int) $currentUser['id'];
+        try {
+            if ($action === 'activate') {
+                $expiresAt = date('Y-m-d H:i:s', strtotime('+30 days'));
+                update_user_membership($userId, 'anggota', 'bulanan', $expiresAt);
+                refresh_user_session($userId);
+                $currentUser = current_user();
+                $membershipMessage = 'Keanggotaan uji coba aktif hingga ' . date('d M Y', strtotime($expiresAt)) . '.';
+            } elseif ($action === 'cancel') {
+                update_user_membership($userId, 'gratis', null, null);
+                refresh_user_session($userId);
+                $currentUser = current_user();
+                $membershipMessage = 'Status akun dikembalikan ke paket Gratis.';
+            }
+        } catch (Throwable $error) {
+            $membershipError = 'Status keanggotaan gagal diperbarui. Pastikan koneksi database siap.';
+        }
+    }
+}
+
+$isActiveMember = $currentUser !== null && user_can_read_book(['akses' => 'anggota'], $currentUser);
+$isExplicitMember = $currentUser !== null && ($currentUser['membership_status'] ?? 'gratis') === 'anggota';
+$expiryText = '';
+if ($currentUser !== null && !empty($currentUser['membership_expires_at'])) {
+    $ts = strtotime((string) $currentUser['membership_expires_at']);
+    if ($ts !== false) {
+        $expiryText = date('d M Y', $ts);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -333,10 +372,65 @@ require_once __DIR__ . '/app/bootstrap.php';
 )); ?>
 
         <section class="page-hero">
-            <h1>Informasi keanggotaan</h1>
+            <h1>Keanggotaan AryaBook</h1>
             <div class="hero-divider"></div>
-            <p class="subhead" role="status">Informasi keanggotaan belum tersedia.</p>
-            <a href="jelajah.php" class="btn-outline-dark">Jelajahi katalog</a>
+            <p class="subhead">Pilih akses sesuai ritme bacamu. Pembayaran daring belum terintegrasi; aktivasi di halaman ini bersifat simulasi untuk pengujian lokal.</p>
+            <?php if ($membershipMessage !== ''): ?>
+                <p role="status" aria-live="polite" style="margin-top:1.2rem;color:#33442b;font-weight:500;"><?= e($membershipMessage) ?></p>
+            <?php endif; ?>
+            <?php if ($membershipError !== ''): ?>
+                <p role="alert" style="margin-top:1.2rem;color:#8a3027;font-weight:500;"><?= e($membershipError) ?></p>
+            <?php endif; ?>
+        </section>
+
+        <section class="model-grid" aria-label="Pilihan paket keanggotaan">
+            <article class="model-card">
+                <span class="model-badge">AKSES DASAR</span>
+                <div class="model-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+                <h2>Gratis</h2>
+                <p class="price">Rp0 <small>/ selamanya</small></p>
+                <p class="model-desc">Akses seluruh katalog berlabel Gratis, simpan koleksi, dan lanjutkan progres membaca dari perangkat mana pun.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Semua buku kategori Gratis</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Koleksi &amp; status baca tersimpan di akun</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Pengaturan tema, huruf, dan progres bab</li>
+                </ul>
+                <?php if ($currentUser === null): ?>
+                    <a href="daftar.php" class="btn-outline-dark">Daftar gratis</a>
+                <?php elseif (!$isExplicitMember): ?>
+                    <a href="jelajah.php" class="btn-outline-dark">Paket aktif saat ini</a>
+                <?php else: ?>
+                    <form method="post" action="bisnis.php" style="margin-top:auto;">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="btn-outline-dark" style="width:100%;">Kembali ke Gratis</button>
+                    </form>
+                <?php endif; ?>
+            </article>
+
+            <article class="model-card featured">
+                <span class="model-badge">REKOMENDASI</span>
+                <div class="model-icon"><i class="fas fa-feather-alt" aria-hidden="true"></i></div>
+                <h2>Anggota Bulanan</h2>
+                <p class="price">Uji coba <small>/ 30 hari</small></p>
+                <p class="model-desc">Buka seluruh buku berlabel Khusus Anggota. Selama integrasi pembayaran belum aktif, tombol di bawah mengaktifkan status anggota di database.</p>
+                <ul class="feature-list">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Semua fitur paket Gratis</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Akses penuh buku Khusus Anggota</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Progres baca tersinkronisasi per akun</li>
+                </ul>
+                <?php if ($currentUser === null): ?>
+                    <a href="masuk.php?next=bisnis.php" class="btn-primary">Masuk untuk aktifkan</a>
+                <?php elseif ($isExplicitMember && $isActiveMember): ?>
+                    <a href="jelajah.php" class="btn-primary">Aktif<?= $expiryText !== '' ? ' s.d. ' . e($expiryText) : '' ?></a>
+                <?php else: ?>
+                    <form method="post" action="bisnis.php" style="margin-top:auto;">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="activate">
+                        <button type="submit" class="btn-primary" style="width:100%;">Aktifkan anggota (simulasi)</button>
+                    </form>
+                <?php endif; ?>
+            </article>
         </section>
 
         <?php render_partial('footer', array (
@@ -344,28 +438,6 @@ require_once __DIR__ . '/app/bootstrap.php';
   'secondLinkLabel' => 'Syarat',
 )); ?>
     </div>
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script>
-    (function () {
-        var toast = document.getElementById('toast');
-
-        function tampilkanToast(pesan) {
-            toast.textContent = pesan;
-            toast.classList.add('show');
-            window.clearTimeout(tampilkanToast._timer);
-            tampilkanToast._timer = window.setTimeout(function () {
-                toast.classList.remove('show');
-            }, 2600);
-        }
-
-        document.querySelectorAll('.model-card button, .cta-box button').forEach(function (button) {
-            button.addEventListener('click', function () {
-                tampilkanToast('Fitur ini belum tersedia di prototipe');
-            });
-        });
-    })();
-</script>
-
 </body>
 
 </html>

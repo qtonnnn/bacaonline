@@ -217,3 +217,57 @@ function require_admin(string $loginUrl = 'masuk.php'): array
 
     redirect_to($loginUrl);
 }
+
+/**
+ * Memperbarui data sesi pengguna aktif dari tabel users (mis. setelah ubah status keanggotaan).
+ */
+function refresh_user_session(int $userId): void
+{
+    $stmt = db()->prepare(
+        'SELECT id, name, email, role, membership_status, membership_plan, membership_expires_at
+         FROM users
+         WHERE id = :id
+         LIMIT 1'
+    );
+    $stmt->execute([':id' => $userId]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        return;
+    }
+
+    start_secure_session();
+    $_SESSION['user'] = [
+        'id' => (int) $row['id'],
+        'name' => (string) $row['name'],
+        'email' => (string) $row['email'],
+        'role' => (string) ($row['role'] ?? 'user'),
+        'membership_status' => (string) ($row['membership_status'] ?? 'gratis'),
+        'membership_plan' => $row['membership_plan'] ?? null,
+        'membership_expires_at' => $row['membership_expires_at'] ?? null,
+    ];
+}
+
+/**
+ * Mengubah status keanggotaan pengguna pada tabel users.
+ */
+function update_user_membership(int $userId, string $status, ?string $plan = null, ?string $expiresAt = null): bool
+{
+    $safeStatus = $status === 'anggota' ? 'anggota' : 'gratis';
+    $allowedPlans = ['bulanan', 'per_buku', 'seikhlasnya'];
+    $safePlan = ($safeStatus === 'anggota' && $plan !== null && in_array($plan, $allowedPlans, true)) ? $plan : null;
+    $safeExpires = ($safeStatus === 'anggota' && $expiresAt !== null && trim($expiresAt) !== '') ? trim($expiresAt) : null;
+
+    $stmt = db()->prepare(
+        'UPDATE users
+         SET membership_status = :status,
+             membership_plan = :plan,
+             membership_expires_at = :expires_at
+         WHERE id = :id'
+    );
+    return $stmt->execute([
+        ':status' => $safeStatus,
+        ':plan' => $safePlan,
+        ':expires_at' => $safeExpires,
+        ':id' => $userId,
+    ]);
+}
