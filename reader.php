@@ -34,6 +34,7 @@ try {
                         'number' => $index + 1,
                         'title' => (string) $ch['title'],
                         'kicker' => 'Bab ' . ($index + 1),
+                        'available' => true,
                         'paragraphs' => array_values(array_filter(array_map('trim', $paragraphs), static fn($p) => $p !== '')),
                     ];
                 }
@@ -946,7 +947,26 @@ try {
                 chapterByline.textContent = label;
             }
 
+            function postReaderState(payload) {
+                if (!IS_SERVER_LOGGED_IN || !SERVER_CSRF_TOKEN) return;
+                fetch('api/reader-state.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(Object.assign({ _csrf: SERVER_CSRF_TOKEN }, payload)),
+                    keepalive: true
+                }).catch(function () {});
+            }
+
             function readPreferences() {
+                if (SERVER_PREFERENCES && typeof SERVER_PREFERENCES === 'object') {
+                    return {
+                        theme: validThemes.includes(SERVER_PREFERENCES.theme) ? SERVER_PREFERENCES.theme : defaultPreferences.theme,
+                        font: validFonts.includes(SERVER_PREFERENCES.font) ? SERVER_PREFERENCES.font : defaultPreferences.font,
+                        sizePx: window.PustakaPurnama.readerFontSizeFromPreferences({
+                            sizePx: Number(SERVER_PREFERENCES.size_px)
+                        })
+                    };
+                }
                 try {
                     const saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}');
                     return {
@@ -960,6 +980,17 @@ try {
             }
 
             function savePreferences() {
+                if (IS_SERVER_LOGGED_IN) {
+                    const bookmarkBtn = document.getElementById('bookmarkButton');
+                    const isBookmarked = Boolean(bookmarkBtn && bookmarkBtn.getAttribute('aria-pressed') === 'true');
+                    postReaderState({
+                        action: 'preferences',
+                        theme: preferences.theme,
+                        font: preferences.font,
+                        size_px: preferences.sizePx,
+                        bookmark: isBookmarked
+                    });
+                }
                 try {
                     localStorage.setItem(preferenceKey, JSON.stringify(preferences));
                 } catch (error) {
@@ -1193,6 +1224,14 @@ try {
             }
 
             function readSavedPosition(bookId) {
+                if (SERVER_PROGRESS && typeof SERVER_PROGRESS === 'object') {
+                    const targetChapterId = Number(SERVER_PROGRESS.chapter_id);
+                    const matched = chapters.find(function (ch) { return ch.id === targetChapterId; });
+                    const scrollY = Number(SERVER_PROGRESS.scroll_y);
+                    if (matched && Number.isFinite(scrollY) && scrollY >= 0) {
+                        return { chapter: matched.number, scrollY: scrollY };
+                    }
+                }
                 if (!bookId) return null;
 
                 try {
@@ -1239,10 +1278,26 @@ try {
             }
 
             function saveReadingProgress() {
-                if (!readingBookId || !currentChapter.available) return;
+                if (!readingBookId || !currentChapter || !currentChapter.available) return;
 
                 updateProgress();
                 saveReadingPosition();
+
+                const chapterProgress = Number(readingProgress.value);
+                const bookProgress = Math.round(
+                    ((currentChapter.number - 1 + chapterProgress / 100) / chapters.length) * 100
+                );
+
+                if (IS_SERVER_LOGGED_IN && SERVER_BOOK && SERVER_BOOK.dbId) {
+                    postReaderState({
+                        action: 'progress',
+                        book_id: SERVER_BOOK.dbId,
+                        chapter_id: currentChapter.id || null,
+                        scroll_y: Math.round(window.scrollY),
+                        percent: bookProgress
+                    });
+                }
+
                 try {
                     const raw = localStorage.getItem(collectionKey);
                     const books = raw === null ? [] : JSON.parse(raw);
@@ -1250,15 +1305,11 @@ try {
                         throw new Error('Data koleksi bukan array.');
                     }
 
-                    const bookIndex = books.findIndex(function(book) {
-                        return (typeof book === 'string' ? book : book && book.id) === readingBookId;
+                    const bookIndex = books.findIndex(function(item) {
+                        return (typeof item === 'string' ? item : item && item.id) === readingBookId;
                     });
                     if (bookIndex === -1) return;
-                    const targetIndex = bookIndex;
-                    const chapterProgress = Number(readingProgress.value);
-                    const bookProgress = Math.round(
-                        ((currentChapter.number - 1 + chapterProgress / 100) / chapters.length) * 100
-                    );
+                    const book = books[bookIndex];
                     const { progress, collectionStatus } = window.PustakaPurnama.mergeCollectionProgress(book, bookProgress);
                     const updatedBook = typeof book === 'string'
                         ? {
@@ -1270,7 +1321,7 @@ try {
                             progress: progress
                         }
                         : { ...book, collectionStatus: collectionStatus, progress: progress };
-                    books[targetIndex] = updatedBook;
+                    books[bookIndex] = updatedBook;
                     localStorage.setItem(collectionKey, JSON.stringify(books));
                 } catch (error) {
                     progressLabel.textContent = 'Progres membaca tidak dapat disimpan di browser ini.';

@@ -34,6 +34,35 @@ $includeAppJs = $includeAppJs ?? true;
 <?php if ($includeStyleCss): ?>
 <link rel="stylesheet" href="<?= e(asset('style.css', $basePath)) ?>">
 <?php endif; ?>
-<?php if ($includeAppJs): ?>
+<?php if ($includeAppJs):
+    $headUser = current_user();
+    $headSession = $headUser !== null ? [
+        'id' => (int) $headUser['id'],
+        'name' => (string) $headUser['name'],
+        'role' => (string) ($headUser['role'] ?? 'user'),
+        'membership' => (string) ($headUser['membership_status'] ?? 'gratis'),
+        'membershipExpiresAt' => $headUser['membership_expires_at'] ?? null,
+    ] : null;
+    $headCollection = [];
+    if ($headUser !== null) {
+        try {
+            foreach (fetch_user_collections((int) $headUser['id']) as $collectionRow) {
+                $headCollection[] = [
+                    'id' => (string) ($collectionRow['slug'] ?? ''),
+                    'dbId' => (int) ($collectionRow['book_id'] ?? 0),
+                    'collectionStatus' => (string) ($collectionRow['collection_status'] ?? 'ingin'),
+                    'progress' => (int) ($collectionRow['progress'] ?? 0),
+                ];
+            }
+        } catch (Throwable $error) {
+            $headCollection = [];
+        }
+    }
+?>
+<script>
+window.ARYABOOK_SESSION = <?= json_encode($headSession, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+window.ARYABOOK_COLLECTION = <?= json_encode($headCollection, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+window.ARYABOOK_CSRF = <?= json_encode(csrf_token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+</script>
 <script src="<?= e(asset('app.js', $basePath)) ?>" defer></script>
 <?php endif; ?>

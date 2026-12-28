@@ -787,6 +787,8 @@ if ($currentUser !== null) {
                 quote: typeof item.quote === 'string' && item.quote.trim() ? item.quote : 'Catatan editorial belum tersedia.',
                 quoteType: typeof item.quoteType === 'string' ? item.quoteType : '',
                 akses: item.akses === 'anggota' ? 'anggota' : 'gratis',
+                dbId: Number(item.dbId) > 0 ? Number(item.dbId) : 0,
+                hasChapters: Boolean(item.hasChapters),
                 coverClass: /^cover-\d+$/.test(item.coverClass) ? item.coverClass : 'cover-1',
                 icon: typeof item.icon === 'string' ? item.icon : 'fas fa-book-open',
                 collectionStatus: ['sedang', 'selesai', 'ingin'].includes(item.collectionStatus)
@@ -796,26 +798,8 @@ if ($currentUser !== null) {
             };
         }
 
-        function readCollection() {
-            try {
-                const raw = localStorage.getItem(collectionKey);
-                if (raw === null) return { books: [], error: false };
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) return { books: [], error: true };
-                const books = parsed.map(normalizeBook).filter(Boolean);
-                return { books: books, error: books.length !== parsed.length };
-            } catch (error) {
-                return { books: [], error: true };
-            }
-        }
-
-        function saveCollection(books) {
-            try {
-                localStorage.setItem(collectionKey, JSON.stringify(books));
-                return true;
-            } catch (error) {
-                return false;
-            }
+        function saveCollection() {
+            return true;
         }
 
         function createTextElement(className, text) {
@@ -848,6 +832,10 @@ if ($currentUser !== null) {
             cover.dataset.quote = book.quote;
             cover.dataset.quoteType = book.quoteType;
             cover.dataset.akses = book.akses;
+            if (book.dbId) {
+                cover.dataset.dbId = String(book.dbId);
+            }
+            cover.dataset.hasChapters = book.hasChapters ? 'true' : 'false';
 
             const coverIcon = document.createElement('i');
             coverIcon.className = book.icon;
@@ -892,7 +880,7 @@ if ($currentUser !== null) {
 
             const actions = document.createElement('div');
             actions.className = 'card-actions';
-            const canRead = window.PustakaPurnama.canAccessBook(book) && window.PustakaPurnama.hasReadableChapters(book.id);
+            const canRead = window.PustakaPurnama.canAccessBook(book) && window.PustakaPurnama.hasReadableChapters(book.id, book);
             if (canRead) {
                 const readLink = document.createElement('a');
                 const readLabel = book.progress > 0 || book.collectionStatus === 'sedang'
@@ -935,12 +923,13 @@ if ($currentUser !== null) {
             statusSelect.addEventListener('change', function() {
                 const nextStatus = statusSelect.value;
                 const updated = window.PustakaPurnama.setCollectionStatus(savedBooks, book.id, nextStatus);
-                if (!updated || !saveCollection(updated)) {
+                if (!updated) {
                     statusSelect.value = book.collectionStatus;
-                    errorMessage.textContent = 'Status baca tidak dapat disimpan di browser ini.';
+                    errorMessage.textContent = 'Status baca tidak valid.';
                     errorMessage.hidden = false;
                     return;
                 }
+                syncServerCollection('update_status', book, nextStatus);
                 savedBooks = updated;
                 statusFeedback.textContent = 'Status "' + book.title + '" diubah menjadi ' + statusLabels[nextStatus] + '.';
                 statusFeedback.hidden = false;
@@ -953,14 +942,10 @@ if ($currentUser !== null) {
             removeButton.textContent = 'Hapus';
             removeButton.setAttribute('aria-label', 'Hapus ' + book.title + ' dari koleksi');
             removeButton.addEventListener('click', function() {
+                syncServerCollection('remove', book);
                 const updated = savedBooks.filter(function(item) {
                     return item.id !== book.id;
                 });
-                if (!saveCollection(updated)) {
-                    errorMessage.textContent = 'Koleksi tidak dapat disimpan di browser ini.';
-                    errorMessage.hidden = false;
-                    return;
-                }
                 savedBooks = updated;
                 renderCollection();
             });

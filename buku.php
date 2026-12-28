@@ -1081,7 +1081,7 @@ function renderBookDetail(main, book) {
             collectionHelpers.openMembershipModal(book);
             return;
         }
-        if (!collectionHelpers.hasReadableChapters(book.id)) return;
+        if (!collectionHelpers.hasReadableChapters(book.id, book)) return;
         window.location.href = 'reader.php?id=' + encodeURIComponent(book.id);
     });
 

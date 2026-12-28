@@ -451,6 +451,8 @@ try {
                  tabindex="0"
                  aria-label="Lihat detail <?= e((string) $book['title']) ?>"
                  data-id="<?= e((string) $book['slug']) ?>"
+                 data-db-id="<?= (int) $book['id'] ?>"
+                 data-has-chapters="<?= ((int) ($book['chapter_count'] ?? 0)) > 0 ? 'true' : 'false' ?>"
                  data-title="<?= e((string) $book['title']) ?>"
                  data-author="<?= e((string) $book['author']) ?>"
                  data-year="<?= e((string) ($book['year'] ?? '')) ?>"

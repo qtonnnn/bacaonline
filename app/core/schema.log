@@ -42,3 +42,9 @@
   Alasan    : menyediakan data minimal untuk pengujian awal dan login admin.
   Dampak    : menggunakan ON DUPLICATE KEY UPDATE agar aman dijalankan ulang; kata sandi admin default wajib diganti setelah login pertama.
   Berkas    : database/seed.sql
+
+[2026-12-28] [v0.1.1] [INFO] seed data contoh (books, chapters)
+  Perubahan : menambahkan 3 buku fiktif bertanda [Contoh] dan 5 bab contoh (2 buku gratis, 1 buku khusus anggota) untuk pengujian end-to-end.
+  Alasan    : memudahkan verifikasi tampilan beranda, jelajah, detail buku, reader, koleksi, dan pembatasan akses anggota di lokal LAMPP.
+  Dampak    : berkas terpisah dari seed.sql agar tidak ikut dijalankan di produksi; aman dijalankan ulang (idempoten).
+  Berkas    : database/seed-sample-books.sql

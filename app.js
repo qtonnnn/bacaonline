@@ -1,19 +1,13 @@
 // Skrip bersama AryaBook (halaman publik)
 (function () {
-    const SESSION_STORAGE_KEY = 'pp_session';
     const COLLECTION_STORAGE_KEY = 'pustakaPurnamaKoleksi';
     const VALID_COLLECTION_STATUSES = ['sedang', 'selesai', 'ingin'];
 
     function readSession() {
-        try {
-            const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-            const session = raw ? JSON.parse(raw) : null;
-            return session && typeof session.name === 'string' && session.name.trim()
-                ? session
-                : null;
-        } catch (error) {
-            return null;
+        if (window.ARYABOOK_SESSION && typeof window.ARYABOOK_SESSION === 'object' && typeof window.ARYABOOK_SESSION.name === 'string') {
+            return window.ARYABOOK_SESSION;
         }
+        return null;
     }
 
     function isLoggedIn() {
@@ -23,7 +17,14 @@
     function canAccessBook(book) {
         if (!book || book.akses !== 'anggota') return true;
         const session = readSession();
-        return Boolean(session && session.membership === 'anggota');
+        if (!session) return false;
+        if (session.role === 'admin') return true;
+        if (session.membership !== 'anggota') return false;
+        if (session.membershipExpiresAt) {
+            const expiryTs = Date.parse(session.membershipExpiresAt.replace(' ', 'T'));
+            if (Number.isFinite(expiryTs) && expiryTs < Date.now()) return false;
+        }
+        return true;
     }
 
     function getLoginUrl(nextPath) {
@@ -57,7 +58,17 @@
             .replace(/^-+|-+$/g, '');
     }
 
-    function hasReadableChapters(bookId) {
+    function hasReadableChapters(bookId, book) {
+        if (book && typeof book.hasChapters === 'boolean') {
+            return book.hasChapters;
+        }
+        if (bookId && typeof document !== 'undefined' && typeof document.querySelector === 'function') {
+            const safeId = String(bookId).replace(/"/g, '\\"');
+            const cover = document.querySelector('[data-id="' + safeId + '"]');
+            if (cover && typeof cover.dataset.hasChapters === 'string') {
+                return cover.dataset.hasChapters === 'true';
+            }
+        }
         return false;
     }
 
@@ -65,7 +76,7 @@
         if (!button) return false;
 
         const isMemberBlocked = Boolean(book && !canAccessBook(book));
-        const isReadable = !isMemberBlocked && hasReadableChapters(bookId);
+        const isReadable = !isMemberBlocked && hasReadableChapters(bookId, book);
         // Biarkan tombol buku anggota tetap bisa diklik agar membuka modal Arya Plus.
         button.disabled = !isMemberBlocked && !isReadable;
         button.classList.toggle('is-member-locked', isMemberBlocked);
@@ -185,6 +196,9 @@
     }
 
     function readStoredCollection() {
+        if (isLoggedIn() && Array.isArray(window.ARYABOOK_COLLECTION)) {
+            return { books: window.ARYABOOK_COLLECTION, error: null };
+        }
         try {
             const raw = localStorage.getItem(COLLECTION_STORAGE_KEY);
             const books = raw ? JSON.parse(raw) : [];
@@ -216,6 +230,29 @@
         const updated = isSaved
             ? result.books.filter(function (item) { return getBookId(item) !== book.id; })
             : result.books.concat(Object.assign({}, book, { collectionStatus: status }));
+
+        // Sinkronkan ke MySQL bila pengguna masuk dengan sesi PHP.
+        if (isLoggedIn() && window.ARYABOOK_CSRF) {
+            const body = new URLSearchParams();
+            body.set('_csrf', window.ARYABOOK_CSRF);
+            body.set('action', isSaved ? 'remove' : 'add');
+            if (book.dbId) {
+                body.set('book_id', String(book.dbId));
+            } else {
+                body.set('book_slug', String(book.id || ''));
+            }
+            if (!isSaved) body.set('status', status);
+            fetch('api/koleksi.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body.toString()
+            }).catch(function () {});
+        }
+
+        if (isLoggedIn()) {
+            window.ARYABOOK_COLLECTION = updated;
+            return !isSaved;
+        }
 
         try {
             localStorage.setItem(COLLECTION_STORAGE_KEY, JSON.stringify(updated));
@@ -297,8 +334,14 @@
             quote: cover.dataset.quote,
             quoteType: cover.dataset.quoteType || '',
             coverClass: coverClass,
-            icon: cover.querySelector('i').className
+            icon: cover.querySelector('i') ? cover.querySelector('i').className : 'fas fa-book'
         };
+        if (cover.dataset.dbId) {
+            book.dbId = Number(cover.dataset.dbId) || 0;
+        }
+        if (typeof cover.dataset.hasChapters === 'string') {
+            book.hasChapters = cover.dataset.hasChapters === 'true';
+        }
         if (cover.dataset.collectionStatus) {
             book.collectionStatus = cover.dataset.collectionStatus;
         }
@@ -343,39 +386,6 @@
         syncCollectionButton: syncCollectionButton
     };
 
-    // Status masuk hanya simulasi di browser; autentikasi sungguhan nanti dibuat
-    // di sisi server dengan PHP (password_hash + sesi PHP).
-    function initHeaderSession() {
-        var tautan = document.getElementById('profilLink');
-        if (!tautan || tautan.dataset.serverSession === 'true') return;
-
-        var sesi = readSession();
-        if (!sesi) return;
-
-        var nama = sesi.name.trim();
-        var tampil = nama.length > 16 ? nama.slice(0, 15) + '…' : nama;
-
-        tautan.textContent = '';
-        var label = document.createElement('span');
-        label.className = 'akun-nama';
-        label.textContent = tampil;
-        tautan.appendChild(label);
-        tautan.href = 'koleksi.php';
-        tautan.setAttribute('aria-label', 'Akun ' + nama);
-
-        var keluar = document.createElement('button');
-        keluar.type = 'button';
-        keluar.className = 'btn-keluar';
-        keluar.textContent = 'Keluar';
-        keluar.addEventListener('click', function () {
-            try {
-                localStorage.removeItem('pp_session');
-            } catch (err) {}
-            window.location.href = 'index.php';
-        });
-        tautan.parentNode.appendChild(keluar);
-    }
-
     function initActiveNav() {
         if (!window.matchMedia('(max-width: 768px)').matches) return;
 
@@ -391,7 +401,6 @@
     }
 
     function init() {
-        initHeaderSession();
         initActiveNav();
     }
 
